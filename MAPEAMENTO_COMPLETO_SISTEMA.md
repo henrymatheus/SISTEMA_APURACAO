@@ -33,7 +33,7 @@ Não foram encontrados no projeto: API própria, aplicação de servidor, servi�
 
 | Camada | Tecnologia identificada | Evidência |
 |---|---|---|
-| Interface | HTML5 sem framework; CSS próprio embutido | `sistema_apuracao_indicadores_equatorial_v4_0.html`, `<style>` e marcação HTML |
+| Interface | HTML5 sem framework; CSS próprio embutido | `public/index.html`, `<style>` e marcação HTML |
 | Lógica | JavaScript executado no navegador, sem módulos ou compilação identificados | `<script>` embutido; estado `STATE`, `NC`, `SA` e `GEN` |
 | Gráficos | SVG gerado pelo próprio código | `render*`, `svgOpen`, módulos de gráficos |
 | Leitura/gravação XLSX | SheetJS 0.20.3 carregado de CDN; leitor/gravador `MiniXLSX` incorporado como alternativa | linha 1697; bloco `MiniXLSX` a partir da linha 7298 |
@@ -75,7 +75,7 @@ Estrutura observada na raiz:
 
 ```text
 SISTEMA_FISCALIZACAO\
-├── sistema_apuracao_indicadores_equatorial_v4_0.html
+├── public/index.html
 └── MAPEAMENTO_COMPLETO_SISTEMA.md   (este documento)
 ```
 
