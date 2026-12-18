@@ -116,7 +116,7 @@ body {
   overflow-x: auto;
   gap: 2px;
   position: sticky;
-  top: 64px;
+  top: var(--top-nav, 64px);
   z-index: 50;
 }
 .nav-tab {
@@ -154,7 +154,12 @@ body {
   justify-content: space-between;
   gap: 10px;
   font-size: 12px;
+  position: sticky;
+  top: var(--top-ctx, 106px);
+  z-index: 48;
 }
+/* Telas baixas: a barra de escopo deixa de ser fixa para não ocupar a área útil */
+@media (max-height: 700px) { .context-bar { position: static; } }
 .context-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ctx-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .3px; }
 .ctx-chip {
@@ -428,10 +433,101 @@ tbody tr.row-cons { background: #eff6ff; font-weight: 700; }
 .nav-group-label { font-size: 9.5px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; align-self: center; padding: 0 4px 0 8px; white-space: nowrap; }
 .nc-filterbar {
   background: #fff; border-bottom: 1px solid var(--border); padding: 8px 24px;
-  display: none; flex-wrap: wrap; gap: 8px; align-items: flex-end; position: sticky; top: 106px; z-index: 45;
+  display: none; flex-wrap: wrap; gap: 8px; align-items: flex-end; position: sticky; top: var(--top-nc, 106px); z-index: 45;
   box-shadow: 0 2px 6px rgba(15,23,42,.05);
 }
 .nc-filterbar.open { display: flex; }
+.nc-filterbar .nc-bar-title { width: 100%; font-size: 10px; font-weight: 800; color: #7c3aed; text-transform: uppercase; letter-spacing: .4px; margin-bottom: -2px; }
+.nc-filterbar .nc-bar-title span { color: var(--text-muted); font-weight: 600; text-transform: none; letter-spacing: 0; }
+/* ====== Arquitetura de filtros: escopo (global) · lente NC · parâmetros de cálculo ====== */
+.ctx-zone { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 8px; border: 1px solid transparent; transition: opacity .15s; }
+.ctx-zone.z-global { background: #eef4ff; border-color: #c7d7fe; }
+.ctx-zone.z-nc { background: #f5f0ff; border-color: #ddd0fb; }
+.ctx-zone.z-param { background: #f8fafc; border-color: var(--border); }
+.ctx-zone.ctx-na { opacity: .45; }
+.ctx-zone.ctx-na:hover { opacity: .8; }
+.ctx-sub { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.ctx-ativos { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 0; }
+.ctx-ativos:empty { display: none; }
+.fchip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid; background: #fff; }
+.fchip button { border: none; background: transparent; cursor: pointer; font-size: 13px; line-height: 1; padding: 0 4px; color: inherit; opacity: .7; font-family: inherit; }
+.fchip button:hover { opacity: 1; }
+.fchip.f-global { color: #1e40af; border-color: #93c5fd; background: #eff6ff; }
+.fchip.f-nc { color: #6d28d9; border-color: #c4b5fd; background: #f5f3ff; }
+.fchip.f-param { color: #92400e; border-color: var(--amber-border); background: var(--amber-bg); }
+.fchip.f-recorte { color: #334155; border-color: #cbd5e1; background: #f8fafc; }
+.ctx-chip.f-nc { cursor: pointer; color: #6d28d9; border-color: #ddd0fb; }
+.tag-escopo { font-size: 10px; margin-left: 2px; cursor: help; }
+.escopo-aplicado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 16px; font-size: 11.5px; color: var(--text-muted); border-top: 1px dashed var(--border); }
+.escopo-aplicado:empty { display: none; }
+.escopo-aplicado strong { color: var(--navy-mid); }
+.selo-ref { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--amber-bg); color: #92400e; border: 1px solid var(--amber-border); }
+.toast-acao { margin-left: 10px; background: transparent; border: 1px solid rgba(255,255,255,.6); color: inherit; border-radius: 5px; padding: 2px 8px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; }
+/* ====== Filtros — apresentação v2: cabeçalho em uma linha, barra NC agrupada e compacta ====== */
+.context-bar { padding: 6px 24px; gap: 10px; flex-wrap: nowrap; }
+.ctx-filtros { flex: 1 1 auto; min-width: 0; gap: 8px; }
+.ctx-acoes { flex: 0 0 auto; gap: 8px; }
+@media (max-width: 1320px) { .context-bar { flex-wrap: wrap; } }
+.ctx-zone { padding: 3px 6px 3px 10px; gap: 8px; min-height: 38px; }
+.ctx-zone .ctx-label { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--navy-mid); white-space: nowrap; }
+.ctx-zone.z-nc .ctx-label { color: #6d28d9; }
+.ctx-zone.z-global .ctx-label { color: #1e40af; }
+.ctx-select { height: 30px; padding: 3px 8px; font-weight: 600; font-size: 12.5px; border-radius: 6px; }
+.ctx-ativos { width: auto; display: inline-flex; }
+button.ctx-chip { font-family: inherit; cursor: pointer; line-height: 1.35; }
+button.ctx-chip:hover { filter: brightness(.97); }
+.select.f-ativo, .input.f-ativo { border-color: #3b82f6; background-color: #eff6ff; color: #1e3a8a; box-shadow: inset 0 0 0 1px #3b82f6; font-weight: 600; }
+.filter-group:has(.f-ativo) > label { color: #1e40af; }
+.base-info { position: relative; }
+.base-info-btn { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.base-alerta { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; border: 2px solid #f8fafc; }
+.base-alerta[hidden] { display: none; }
+.base-popover { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 14px 34px rgba(15,23,42,.18); padding: 12px 14px; min-width: 330px; }
+.base-popover[hidden] { display: none; }
+.base-pop-title { font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+.base-pop-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 6px 0; border-top: 1px solid #f1f5f9; font-size: 12px; color: var(--text-muted); }
+.base-pop-foot { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+.base-pop-foot a { color: var(--accent); }
+/* Barra NC */
+.nc-filterbar { padding: 8px 24px 8px; flex-direction: column; align-items: stretch; gap: 8px; }
+.ncb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 22px; }
+.ncb-title { font-size: 12.5px; font-weight: 800; color: #6d28d9; }
+.ncb-sub { font-size: 11.5px; color: var(--text-muted); }
+.ncb-herdados { font-size: 11.5px; color: var(--text-muted); margin-left: auto; }
+.ncb-herdados b { color: var(--navy-mid); font-weight: 700; }
+.ncb-editar { display: none; }
+.nc-filterbar .nc-chip-count { background: transparent; border: none; padding: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--navy-mid); }
+.ncb-barra { width: 90px; height: 6px; border-radius: 99px; background: #e9e5f5; overflow: hidden; display: inline-block; }
+.ncb-barra > i { display: block; height: 100%; width: var(--pct, 0%); background: #7c3aed; border-radius: 99px; transition: width .2s; }
+.ncb-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.nc-filterbar .filter-group { gap: 4px; }
+.nc-filterbar .filter-group label { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #475569; }
+.nc-filterbar .select, .nc-filterbar .input { height: 32px; padding: 4px 8px; font-size: 12.5px; border-radius: 6px; }
+.ncb-espelho { display: none !important; }
+#ncfReg { width: 220px; } #ncfVal { width: 200px; } #ncfPri { width: 140px; } #ncfFase { width: 210px; }
+#ncfMesIni, #ncfMesFim { width: 120px; }
+#ncfNat { width: 230px; } #ncfCat { width: 210px; } #ncfCtr { width: 230px; } #ncfParc { width: 250px; } #ncfCorte { width: 150px; }
+.ncb-periodo-campos { display: flex; align-items: center; gap: 6px; }
+.ncb-seta { color: var(--text-muted); font-size: 13px; }
+.ncb-acoes { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+.ncb-mais-btn.tem-ativos { border-color: #3b82f6; color: #1e40af; background: #eff6ff; }
+.ncb-mais { padding-top: 8px; border-top: 1px dashed var(--border); }
+.ncb-mais[hidden] { display: none; }
+.ncb-ativos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ncb-ativos:empty { display: none; }
+.ncb-ativos .ctx-label { text-transform: none; letter-spacing: 0; }
+.nc-filterbar.compacto { gap: 6px; padding-top: 6px; padding-bottom: 6px; box-shadow: 0 6px 14px rgba(15,23,42,.10); }
+.nc-filterbar.compacto .ncb-corpo, .nc-filterbar.compacto .ncb-sub { display: none; }
+.nc-filterbar.compacto .ncb-editar { display: inline-flex; }
+/* Navegação: sem barra de rolagem visível, com setas quando as abas não cabem */
+.nav-bar { scrollbar-width: none; }
+.nav-bar::-webkit-scrollbar { display: none; }
+.nav-seta { position: sticky; z-index: 3; flex: 0 0 auto; align-self: stretch; width: 34px; border: none; cursor: pointer; font-size: 20px; font-weight: 700; color: var(--navy-mid); font-family: inherit; }
+.nav-seta[hidden] { display: none; }
+.nav-seta.esq { left: -24px; margin-left: -24px; background: linear-gradient(90deg, var(--surface) 65%, rgba(255,255,255,0)); text-align: left; padding-left: 8px; }
+.nav-seta.dir { right: -24px; margin-right: -24px; margin-left: auto; background: linear-gradient(270deg, var(--surface) 65%, rgba(255,255,255,0)); text-align: right; padding-right: 8px; }
+.nav-seta:hover { color: var(--accent); }
+@media print { .base-popover, .nav-seta, .ctx-acoes { display: none !important; } }
 .nc-filterbar .filter-group label { font-size: 10px; }
 .nc-filterbar .select, .nc-filterbar .input { padding: 4px 7px; font-size: 11.5px; }
 .nc-chip-count { font-size: 11.5px; font-weight: 700; color: var(--navy-mid); background: var(--accent-soft); border: 1px solid #bfdbfe; padding: 4px 9px; border-radius: 6px; align-self: center; }
@@ -523,6 +619,7 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
 </header>
 
 <nav class="nav-bar" id="navBar">
+  <button type="button" class="nav-seta esq" id="navSetaEsq" onclick="navRolar(-1)" aria-label="Rolar abas para a esquerda" hidden>‹</button>
   <span class="nav-group-label">Indicadores</span>
   <button class="nav-tab active" data-tab="executivo" onclick="switchTab('executivo')">📊 Visão Executiva</button>
   <button class="nav-tab" data-tab="regionais" onclick="switchTab('regionais')">🗺 Regionais <span class="nav-badge" id="badgeReg">28</span></button>
@@ -543,58 +640,95 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
   <button class="nav-tab" data-tab="simauto" onclick="switchTab('simauto')">🧮 Simulador Automático <span class="nav-badge" id="badgeSimAuto">—</span></button>
   <button class="nav-tab" data-tab="simulador" onclick="switchTab('simulador')">🎛 Simulador</button>
   <button class="nav-tab" data-tab="auditoria" onclick="switchTab('auditoria')">🛡 Auditoria &amp; Testes <span class="nav-badge" id="badgeAnom">0</span></button>
+  <button type="button" class="nav-seta dir" id="navSetaDir" onclick="navRolar(1)" aria-label="Rolar abas para a direita" hidden>›</button>
 </nav>
 
-<div class="context-bar">
-  <div class="context-group">
-    <span class="ctx-label">Escopo Executivo:</span>
-    <select id="globalDistFilter" class="select" onchange="onGlobalFilterChange()" style="padding:3.5px 8px;font-weight:600">
-      <option value="">Grupo Equatorial (Todas)</option>
-    </select>
-    <span class="ctx-label" style="margin-left:6px" title="Cruzamento NOTA do defeito × NOTA PROJ do Relatório de Fiscalização">Cliente da fiscalização:</span>
-    <select id="globalCliFilter" class="select" onchange="onGlobalCliChange()" style="padding:3.5px 8px;font-weight:600;max-width:240px"><option value="">Todos os clientes</option></select>
-    <span class="ctx-label" style="margin-left:6px">Sensibilidade Aderência:</span>
-    <div class="seg-control" id="sensitivityToggle">
-      <button class="seg-btn active" data-mode="oficial" onclick="setSensitivityMode('oficial')">Oficial</button>
-      <button class="seg-btn" data-mode="sem_zeros" onclick="setSensitivityMode('sem_zeros')">Sem Zeros (0%)</button>
-      <button class="seg-btn" data-mode="sem_fb" onclick="setSensitivityMode('sem_fb')">Sem Fallback 15/10</button>
-    </div>
+<div class="context-bar" id="contextBar">
+  <div class="context-group ctx-filtros">
+    <span class="ctx-zone z-global" id="ctxZonaEscopo">
+      <label class="ctx-label" for="globalDistFilter" title="Escopo global: vale para todas as abas compatíveis. Seleciona unidades já apuradas; não recalcula os indicadores oficiais.">🌐 Distribuidora</label>
+      <select id="globalDistFilter" class="select ctx-select" data-padrao="" onchange="onGlobalFilterChange()">
+        <option value="">Grupo Equatorial (Todas)</option>
+      </select>
+    </span>
+    <span class="ctx-zone z-nc" id="ctxZonaNC">
+      <label class="ctx-label" for="globalCliFilter" title="Lente de Não Conformidades: vale para os blocos NC da Visão Executiva, as 6 abas NC e as seções NC do Report. Não altera Nota, Aderência nem Qualidade oficiais (RN-08). Cruzamento NOTA do defeito × NOTA PROJ do Relatório de Fiscalização.">🔎 Cliente NC</label>
+      <select id="globalCliFilter" class="select ctx-select" data-padrao="" onchange="onGlobalCliChange()" style="max-width:240px"><option value="">Todos os clientes</option></select>
+      <button type="button" id="chipCorteNC" class="ctx-chip f-nc" onclick="abrirCorteNC()" title="Data de corte NC: usada para aging e vencimento (não altera fase nem validade). Clique para alterar na barra de filtros NC.">Corte NC: —</button>
+    </span>
+    <span class="ctx-zone z-param" id="ctxZonaCalculo">
+      <span class="ctx-label" title="Parâmetro de cálculo: muda como a aderência é calculada. Fora de “Oficial”, os números não são oficiais.">⚙ Cálculo</span>
+      <div class="seg-control" id="sensitivityToggle" role="group" aria-label="Sensibilidade da aderência">
+        <button class="seg-btn active" data-mode="oficial" onclick="setSensitivityMode('oficial')">Oficial</button>
+        <button class="seg-btn" data-mode="sem_zeros" onclick="setSensitivityMode('sem_zeros')">Sem Zeros (0%)</button>
+        <button class="seg-btn" data-mode="sem_fb" onclick="setSensitivityMode('sem_fb')">Sem Fallback 15/10</button>
+      </div>
+    </span>
+    <span class="ctx-ativos" id="ctxAtivos"></span>
   </div>
-  <div class="context-group">
-    <span id="chipHash" class="ctx-chip" title="Assinatura determinística FNV-1a da base carregada">Hash: —</span>
-    <span id="chipMes" class="ctx-chip ok">Ref.: 2026-10</span>
-    <span id="chipGoStatus" class="ctx-chip">GO: Override Out/26</span>
-    <span id="chipNC" class="ctx-chip warn">NC: carregando…</span>
-    <span id="chipBases" class="ctx-chip" style="cursor:pointer" onclick="switchTab('bases')">Bases: embarcadas</span>
-    <button id="btnResetGlobal" class="btn btn-outline btn-xs" onclick="resetContextoOficial()" style="display:none">↺ Voltar ao Oficial</button>
+  <div class="context-group ctx-acoes">
+    <button id="btnResetGlobal" class="btn btn-outline btn-xs" onclick="resetContextoOficial()" style="display:none" title="Limpa o escopo, a lente NC e os filtros NC, e restaura a sensibilidade Oficial e a data de corte padrão">↺ Voltar ao Oficial</button>
+    <div class="base-info">
+      <button type="button" id="btnBaseInfo" class="btn btn-outline btn-xs base-info-btn" onclick="toggleBaseInfo()" aria-expanded="false" aria-controls="basePopover" title="Informações da base carregada (hash, mês de referência, GO, relatório NC e bases)">Base <span aria-hidden="true">ⓘ</span><span class="base-alerta" id="baseAlerta" hidden></span></button>
+      <div class="base-popover" id="basePopover" role="dialog" aria-label="Informações da base carregada" hidden>
+        <div class="base-pop-title">Base carregada</div>
+        <div class="base-pop-row"><span>Assinatura</span><span id="chipHash" class="ctx-chip" title="Assinatura determinística FNV-1a da base carregada">Hash: —</span></div>
+        <div class="base-pop-row"><span>Mês de referência</span><span id="chipMes" class="ctx-chip ok">Ref.: 2026-10</span></div>
+        <div class="base-pop-row"><span>Goiás</span><span id="chipGoStatus" class="ctx-chip">GO: Override Out/26</span></div>
+        <div class="base-pop-row"><span>Relatório NC</span><span id="chipNC" class="ctx-chip warn">NC: carregando…</span></div>
+        <div class="base-pop-row"><span>Bases</span><span id="chipBases" class="ctx-chip" style="cursor:pointer" onclick="switchTab('bases');toggleBaseInfo(false)">Bases: embarcadas</span></div>
+        <div class="base-pop-foot">Detalhes completos em <a href="#" onclick="switchTab('auditoria');toggleBaseInfo(false);return false">Auditoria &amp; Testes</a> e <a href="#" onclick="switchTab('bases');toggleBaseInfo(false);return false">Bases &amp; Importação</a>.</div>
+      </div>
+    </div>
   </div>
 </div>
 
 
 <div class="nc-filterbar" id="ncFilterBar">
-  <div class="filter-group"><label>Distribuidora</label><select id="ncfDist" class="select" onchange="ncOnFilter('dist')"></select></div>
-  <div class="filter-group"><label>Regional</label><select id="ncfReg" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label>Validade</label>
-    <select id="ncfVal" class="select" onchange="ncOnFilter()">
-      <option value="V" selected>Somente válidos</option>
-      <option value="">Todos (válidos + inválidos)</option>
-      <option value="I">Somente inválidos</option>
-    </select></div>
-  <div class="filter-group"><label>Prioridade</label>
-    <select id="ncfPri" class="select" onchange="ncOnFilter()">
-      <option value="">P1 + P2 + P3</option><option value="0">P1 (crítica)</option><option value="1">P2</option><option value="2">P3</option>
-    </select></div>
-  <div class="filter-group"><label>Natureza</label><select id="ncfNat" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label>Categoria SISCO</label><select id="ncfCat" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label>Fase do Ciclo</label><select id="ncfFase" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label>Fiscalizadora</label><select id="ncfCtr" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label title="Cruzamento NOTA do defeito × NOTA PROJ do Relatório de Fiscalização">Cliente da fiscalização</label><select id="ncfCli" class="select" onchange="ncOnFilter()" style="max-width:230px"></select></div>
-  <div class="filter-group"><label>Parceiro</label><select id="ncfParc" class="select" onchange="ncOnFilter()" style="max-width:170px"></select></div>
-  <div class="filter-group"><label>Apontamento de</label><select id="ncfMesIni" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label>até</label><select id="ncfMesFim" class="select" onchange="ncOnFilter()"></select></div>
-  <div class="filter-group"><label title="Data usada para aging e vencimento">Data de corte</label><input id="ncfCorte" type="date" class="input" onchange="ncOnCorteChange()"></div>
-  <button class="btn btn-outline btn-sm" onclick="ncLimparFiltros()">Limpar</button>
-  <span class="nc-chip-count" id="ncFilterCount">—</span>
+  <div class="ncb-head">
+    <span class="ncb-title">Filtros NC</span>
+    <span class="ncb-sub">valem para as 6 abas de Não Conformidades</span>
+    <span class="nc-chip-count" id="ncFilterCount" aria-live="polite">—</span>
+    <span class="ncb-herdados" id="ncHerdados"></span>
+    <button type="button" class="btn btn-outline btn-xs ncb-editar" id="ncbEditar" onclick="ncUiExpandir()">✎ Editar filtros</button>
+  </div>
+  <div class="ncb-corpo">
+    <div class="ncb-row">
+      <!-- Espelhos do cabeçalho: ocultos, mantidos para drill-downs e sincronização (FILTROS é a fonte) -->
+      <div class="filter-group ncb-espelho"><label for="ncfDist">Distribuidora</label><select id="ncfDist" class="select" data-padrao="" onchange="ncOnFilter('dist')"></select></div>
+      <div class="filter-group ncb-espelho"><label for="ncfCli">Cliente da fiscalização</label><select id="ncfCli" class="select" data-padrao="" onchange="ncOnFilter('cli')"></select></div>
+      <div class="filter-group"><label for="ncfReg">Regional</label><select id="ncfReg" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group"><label for="ncfVal">Validade</label>
+        <select id="ncfVal" class="select" data-padrao="V" onchange="ncOnFilter()">
+          <option value="V" selected>Somente válidos</option>
+          <option value="">Todos (válidos + inválidos)</option>
+          <option value="I">Somente inválidos</option>
+        </select></div>
+      <div class="filter-group"><label for="ncfPri">Prioridade</label>
+        <select id="ncfPri" class="select" data-padrao="" onchange="ncOnFilter()">
+          <option value="">P1 + P2 + P3</option><option value="0">P1 (crítica)</option><option value="1">P2</option><option value="2">P3</option>
+        </select></div>
+      <div class="filter-group"><label for="ncfFase">Fase do ciclo</label><select id="ncfFase" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group ncb-periodo"><label for="ncfMesIni">Período de apontamento</label>
+        <div class="ncb-periodo-campos">
+          <select id="ncfMesIni" class="select" data-padrao="" onchange="ncOnFilter()" aria-label="Apontamento de"></select>
+          <span class="ncb-seta" aria-hidden="true">→</span>
+          <select id="ncfMesFim" class="select" data-padrao="" onchange="ncOnFilter()" aria-label="Apontamento até"></select>
+        </div></div>
+      <div class="ncb-acoes">
+        <button type="button" class="btn btn-outline btn-sm ncb-mais-btn" id="ncbMaisBtn" onclick="ncUiToggleMais()" aria-expanded="false" aria-controls="ncbMais">+ Mais filtros</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="ncLimparFiltros()" title="Limpa só os filtros NC. Distribuidora e Cliente pertencem ao cabeçalho e são limpos lá.">Limpar filtros NC</button>
+      </div>
+    </div>
+    <div class="ncb-row ncb-mais" id="ncbMais" hidden>
+      <div class="filter-group"><label for="ncfNat">Natureza</label><select id="ncfNat" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group"><label for="ncfCat">Categoria SISCO</label><select id="ncfCat" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group"><label for="ncfCtr">Fiscalizadora</label><select id="ncfCtr" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group"><label for="ncfParc">Parceiro</label><select id="ncfParc" class="select" data-padrao="" onchange="ncOnFilter()"></select></div>
+      <div class="filter-group"><label for="ncfCorte" title="Data usada para aging e vencimento (não altera fase nem validade)">Data de corte</label><input id="ncfCorte" type="date" class="input" onchange="ncOnCorteChange()"></div>
+    </div>
+  </div>
+  <div class="ncb-ativos" id="ncAtivos"></div>
 </div>
 
 <main class="container">
@@ -744,8 +878,8 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
       </div>
       <div class="filters">
         <div class="filter-group">
-          <label>Distribuidora</label>
-          <select id="fRegDist" class="select" onchange="renderRegionaisTable()"><option value="">Todas</option></select>
+          <label>Distribuidora <span class="tag-escopo" title="Ligado ao escopo global do cabeçalho: alterar aqui altera em todas as abas">🌐</span></label>
+          <select id="fRegDist" class="select" onchange="setEscopoDist(this.value, { origem: 'Regionais' })"><option value="">Todas</option></select>
         </div>
         <div class="filter-group">
           <label>Faixa Nota Consol.</label>
@@ -781,12 +915,14 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
           <input id="fRegSearch" class="input" type="text" placeholder="Ex.: Norte, Noroeste, Parnaíba..." oninput="renderRegionaisTable()">
         </div>
       </div>
+      <div class="escopo-aplicado" id="escRegionais"></div>
       <div class="table-wrap"><table id="tblRegionais"></table></div>
     </div>
   </section>
 
   <!-- TAB 3: QUALIDADE, DEFEITOS & PARETO (NOVA ABA) -->
   <section id="tab-qualidade" class="tab-panel">
+    <div id="qualEscopoAviso"></div>
     <div class="kpi-grid" id="qualKpis"></div>
 
     <div class="grid-2">
@@ -857,8 +993,8 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
       </div>
       <div class="filters">
         <div class="filter-group">
-          <label>Distribuidora</label>
-          <select id="fCardDist" class="select" onchange="renderCardTable()"><option value="">Todas</option></select>
+          <label>Distribuidora <span class="tag-escopo" title="Ligado ao escopo global do cabeçalho: alterar aqui altera em todas as abas">🌐</span></label>
+          <select id="fCardDist" class="select" onchange="setEscopoDist(this.value, { origem: 'Card de Metas' })"><option value="">Todas</option></select>
         </div>
         <div class="filter-group">
           <label>Status Acum. vs Meta</label>
@@ -876,6 +1012,7 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
           <input id="fCardSearch" class="input" type="text" placeholder="Filtrar indicador do Card de Metas..." oninput="renderCardTable()">
         </div>
       </div>
+      <div class="escopo-aplicado" id="escCard"></div>
       <div class="table-wrap"><table id="tblCard"></table></div>
     </div>
   </section>
@@ -914,8 +1051,8 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
           </select>
         </div>
         <div class="filter-group">
-          <label>Distribuidora</label>
-          <select id="fObDist" class="select" onchange="atualizarRegionaisObras();filtrarObras(1)"><option value="">Todas</option></select>
+          <label>Distribuidora <span class="tag-escopo" title="Ligado ao escopo global do cabeçalho: alterar aqui altera em todas as abas">🌐</span></label>
+          <select id="fObDist" class="select" onchange="onObrasDistChange(this.value)"><option value="">Todas</option></select>
         </div>
         <div class="filter-group">
           <label>Regional</label>
@@ -987,6 +1124,7 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
           </select>
         </div>
       </div>
+      <div class="escopo-aplicado" id="escObras"></div>
       <div class="table-wrap"><table id="tblObras"></table></div>
       <div class="pagination" id="obrasPagination"></div>
     </div>
@@ -1376,7 +1514,8 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
         <div class="card-subtitle">Calcula o esforço mínimo de cada regional (em defeitos, obras e aderência) e aplica no cenário — ou ajuste à mão na tabela</div>
       </div></div>
       <div class="card-body" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
-        <div class="filter-group"><label>Escopo</label><select id="saEscopo" class="select" style="min-width:220px" onchange="renderSimAutoResultados(false)"></select></div>
+        <div class="filter-group"><label title="Escopo próprio da simulação: preenchido com o escopo do cabeçalho na primeira visita e depois independente">Escopo (próprio)</label><select id="saEscopo" class="select" style="min-width:220px" onchange="STATE.saSemeado=true;renderSimAutoResultados(false)"></select></div>
+        <button class="btn btn-outline btn-sm" onclick="usarEscopoCabecalho('sa')" title="Copia a distribuidora do cabeçalho para o escopo desta simulação">🌐 Usar escopo do cabeçalho</button>
         <div class="filter-group"><label>Alvo do cálculo automático</label><select id="saNivel" class="select" onchange="renderSimAutoResultados(false)"><option value="META">Meta (nota 10)</option><option value="DES">Desafio (nota 15)</option></select></div>
         <button class="btn btn-primary btn-sm" onclick="saAplicarPlano('META')">🎯 Todas na meta</button>
         <button class="btn btn-outline btn-sm" onclick="saAplicarPlano('DEFMETA')">🔧 Só defeitos pendentes → meta de Qualidade</button>
@@ -1432,7 +1571,8 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
 
           <div class="filter-group" style="margin-bottom:10px">
             <label>Aplicar Ganho Operacional em:</label>
-            <select id="simEscopo" class="select" onchange="atualizarSimRegSelect();runSimulador()"></select>
+            <select id="simEscopo" class="select" onchange="STATE.simSemeado=true;atualizarSimRegSelect();runSimulador()"></select>
+            <button class="btn btn-outline btn-xs" style="margin-top:5px;align-self:flex-start" onclick="usarEscopoCabecalho('sim')" title="Escopo próprio da simulação: preenchido com o escopo do cabeçalho na primeira visita e depois independente">🌐 Usar escopo do cabeçalho</button>
           </div>
           <div class="filter-group" id="simRegGroup" style="margin-bottom:12px;display:none">
             <label>Regional Específica (Opcional):</label>
@@ -1575,7 +1715,7 @@ body.drag-arquivo::after { content: "Solte para importar as bases"; position: fi
       <div class="card-header">
         <div>
           <div class="card-title">Conciliação — Defeitos do Indicador × Relatório de Não Conformidades</div>
-          <div class="card-subtitle">Compara a base de defeitos usada na Qualidade oficial (complementos da apuração) com o relatório NC filtrado pela mesma janela de fiscalização. Os valores oficiais <strong>não</strong> são alterados.</div>
+          <div class="card-subtitle">Compara a base de defeitos usada na Qualidade oficial (complementos da apuração) com o relatório NC filtrado pela mesma janela de fiscalização. Os valores oficiais <strong>não</strong> são alterados. <span class="selo-ref" title="RN-62: a conciliação usa a janela e o cliente próprios desta seção">Não segue os filtros do cabeçalho (RN-62)</span></div>
         </div>
         <div style="display:flex;gap:8px;align-items:flex-end">
           <div class="filter-group"><label>Cliente (NC)</label><select id="concCli" class="select" onchange="renderConciliacao()"><option value="">Todos os clientes</option><option value="TAT">Somente Tático (regra R2)</option></select></div>
@@ -2010,7 +2150,25 @@ const STATE = {
   obrasPageSize: 50,
   cenariosSalvos: [],
   lastParetoRows: [],
+  simSemeado: false,  // escopo do Simulador já recebeu a semente do cabeçalho
+  saSemeado: false,   // idem, Simulador Automático
 };
+
+/* ----------------------------------------------------------------------------
+   FILTROS — fonte única do estado de escopo (nível 1), lente NC (nível 2) e
+   parâmetros globais de cálculo. Os controles do DOM apenas refletem este estado
+   (sincronizarControlesFiltros) e o alteram pelas funções set* (seção 13a).
+   STATE.globalDist / globalCli / sensitivityMode permanecem como acessores
+   de compatibilidade para o código existente.
+   ---------------------------------------------------------------------------- */
+const FILTROS = {
+  escopo: { dist: "" },              // Distribuidora (nome canônico de distribuidoras_ordem)
+  lentes: { cli: "" },               // Cliente da fiscalização ("", "G:<grupo>" ou "C:<índice>")
+  parametros: { sens: "oficial" },   // Sensibilidade da aderência
+};
+Object.defineProperty(STATE, "globalDist", { get: () => FILTROS.escopo.dist, set: v => { FILTROS.escopo.dist = v || ""; }, enumerable: true, configurable: true });
+Object.defineProperty(STATE, "globalCli", { get: () => FILTROS.lentes.cli, set: v => { FILTROS.lentes.cli = v || ""; }, enumerable: true, configurable: true });
+Object.defineProperty(STATE, "sensitivityMode", { get: () => FILTROS.parametros.sens, set: v => { FILTROS.parametros.sens = v || "oficial"; }, enumerable: true, configurable: true });
 
 function logAudit(tipo, evento, detalhe) {
   const ts = new Date().toLocaleTimeString("pt-BR", { hour12: false });
@@ -2998,7 +3156,7 @@ function sortRegionais(key) {
 }
 
 function renderRegionaisTable() {
-  const fDist = document.getElementById("fRegDist").value;
+  const fDist = FILTROS.escopo.dist; // escopo global (o seletor local apenas o espelha)
   const fFaixa = document.getElementById("fRegFaixa").value;
   const fFonte = document.getElementById("fRegFonte").value;
   const fGarg = document.getElementById("fRegGargalo").value;
@@ -3022,6 +3180,7 @@ function renderRegionaisTable() {
     return true;
   });
 
+  renderEscopoAplicado("escRegionais", `<strong>${rows.length}</strong> de 28 regionais exibidas · valores oficiais (seleção, sem recálculo)`);
   // KPI strip do recorte de regionais
   const naMeta = rows.filter(r => r.nota_consolidada !== null && r.nota_consolidada >= 10).length;
   const criticas = rows.filter(r => r.nota_consolidada !== null && r.nota_consolidada < 5).length;
@@ -3114,11 +3273,17 @@ function renderQualidadeTab() {
   const paShare = g.defeitos_pendentes > 0 ? (pa ? pa.defeitos_pendentes / g.defeitos_pendentes : 0) : 0;
 
   document.getElementById("badgePassivo").textContent = Math.round(g.defeitos_pendentes / 1000) + "k";
+  // KPIs de Grupo: mantidos como referência e sinalizados quando há escopo (seção 6.1 das regras)
+  const refG = STATE.globalDist ? ` <span class="selo-ref" title="Valor do Grupo: não segue o escopo selecionado">Grupo · referência</span>` : "";
+  const avisoQ = document.getElementById("qualEscopoAviso");
+  if (avisoQ) avisoQ.innerHTML = STATE.globalDist
+    ? `<div class="banner banner-blue" style="margin-bottom:12px"><div><strong>Escopo ${escapeHtml(STATE.globalDist)}:</strong> o Pareto de obras com P1, o KPI de apontamentos P1 e o ranking de passivo por regional seguem o escopo. Os KPIs <em>Passivo Total</em>, <em>Concentração no Pará</em> e <em>Meta-Solver Grupo</em> e o gráfico por distribuidora mostram o <strong>Grupo</strong> como referência.</div></div>`
+    : "";
   document.getElementById("qualKpis").innerHTML = `
-    <div class="kpi-card bad"><div class="kpi-label">Passivo Total de Defeitos</div><div class="kpi-value">${fmtInt(g.defeitos_pendentes)}</div><div class="kpi-sub"><span>De ${fmtInt(g.defeitos_apontados)} apontados</span><span>Trat.: ${fmtPct(g.pct_defeitos_tratados)}</span></div></div>
-    <div class="kpi-card warn"><div class="kpi-label">Concentração no Pará (PA)</div><div class="kpi-value">${fmtPct(paShare, 1)}</div><div class="kpi-sub"><span>${fmtInt(pa?.defeitos_pendentes)} defeitos pendentes</span><span>Taxa PA: ${fmtPct(pa?.pct_defeitos_tratados)}</span></div></div>
+    <div class="kpi-card bad"><div class="kpi-label">Passivo Total de Defeitos${refG}</div><div class="kpi-value">${fmtInt(g.defeitos_pendentes)}</div><div class="kpi-sub"><span>De ${fmtInt(g.defeitos_apontados)} apontados</span><span>Trat.: ${fmtPct(g.pct_defeitos_tratados)}</span></div></div>
+    <div class="kpi-card warn"><div class="kpi-label">Concentração no Pará (PA)${refG}</div><div class="kpi-value">${fmtPct(paShare, 1)}</div><div class="kpi-sub"><span>${fmtInt(pa?.defeitos_pendentes)} defeitos pendentes</span><span>Taxa PA: ${fmtPct(pa?.pct_defeitos_tratados)}</span></div></div>
     <div class="kpi-card purple"><div class="kpi-label">Apontamentos P1 (Base Granular)</div><div class="kpi-value">${fmtInt(totalP1)}</div><div class="kpi-sub"><span>Em ${fmtInt(obrasComP1)} obras c/ P1</span><span>Média: ${obrasComP1 ? fmtNum(totalP1 / obrasComP1, 2) : '—'} P1/obra</span></div></div>
-    <div class="kpi-card blue"><div class="kpi-label">Meta-Solver Grupo (Qual. 70%)</div><div class="kpi-value">+${fmtInt(g.solver.metaQ.defExtra)}</div><div class="kpi-sub"><span>Defeitos a tratar p/ Nota 10,0</span><span>Qual. atual: ${fmtPct(g.qualidade)}</span></div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Meta-Solver Grupo (Qual. 70%)${refG}</div><div class="kpi-value">+${fmtInt(g.solver.metaQ.defExtra)}</div><div class="kpi-sub"><span>Defeitos a tratar p/ Nota 10,0</span><span>Qual. atual: ${fmtPct(g.qualidade)}</span></div></div>
   `;
 
   // Gráfico 1: Passivo de Defeitos por Distribuidora
@@ -3285,7 +3450,7 @@ function renderQualidadeTab() {
    6. CARD DE METAS (35 INDICADORES OFICIAIS)
    ============================================================================ */
 function renderCardTable() {
-  const fDist = document.getElementById("fCardDist").value;
+  const fDist = FILTROS.escopo.dist; // escopo global; a linha do Grupo permanece como referência
   const fStatus = document.getElementById("fCardStatus").value;
   const fSearch = normalizarTexto(document.getElementById("fCardSearch").value);
   const mesSel = document.getElementById("cardMesSelect").value || STATE.meta.mes_referencia || "2026-10";
@@ -3300,6 +3465,8 @@ function renderCardTable() {
   }
 
   const rows = STATE.resultados.card_de_metas.filter(r => {
+    const isGrpRef = r.distribuidora === "GRUPO EQUATORIAL";
+    if (fDist && isGrpRef) return true; // referência fixa
     if (fDist && r.distribuidora !== fDist) return false;
     if (fSearch && !normalizarTexto(r.indicador).includes(fSearch)) return false;
     if (fStatus) {
@@ -3323,6 +3490,7 @@ function renderCardTable() {
     <th class="num">Δ Mês vs Acum.</th>
     <th>Status Meta</th>
   </tr></thead><tbody>`;
+  renderEscopoAplicado("escCard", `<strong>${rows.length}</strong> de ${STATE.resultados.card_de_metas.length} indicadores${fDist ? ` · linha do Grupo exibida como <span class="selo-ref">referência</span>` : ""} · Mês ${escapeHtml(mesSel)} afeta só as colunas mensais`);
   for (const r of rows) {
     const isGrp = r.distribuidora === "GRUPO EQUATORIAL";
     const isCons = r.regional === "Consolidado" && !isGrp;
@@ -3336,7 +3504,7 @@ function renderCardTable() {
       else stBadge = `<span class="badge badge-red">Abaixo Mín.</span>`;
     }
     html += `<tr class="${isGrp ? 'row-total' : (isCons ? 'row-cons' : '')}">
-      <td>${escapeHtml(r.indicador)}</td>
+      <td>${escapeHtml(r.indicador)}${isGrp && fDist ? ' <span class="selo-ref" title="Exibida como referência: não pertence ao escopo selecionado">referência</span>' : ''}</td>
       <td class="num"><strong>${fmtPct(r.aderencia_acumulada)}</strong></td>
       <td class="num">${fmtInt(r.obras_acumulada)} / ${fmtInt(r.obras_sisco)} <span style="opacity:.7;font-size:10.5px">(${fmtPct(r.cobertura, 0)})</span></td>
       <td class="num"><strong>${fmtPct(r.aderencia_mes)}</strong></td>
@@ -3351,16 +3519,9 @@ function renderCardTable() {
 
 function recalcularCardMes() {
   const mes = document.getElementById("cardMesSelect").value || STATE.meta.mes_referencia || "2026-10";
-  STATE.resultados = executarApuracaoJS(STATE.obras, {
-    faixas: STATE.faixas,
-    pesos: STATE.pesos,
-    complementos: STATE.complementos,
-    goConsolidadoOverride: STATE.goConsolidadoOverride,
-    apuracaoAnteriorConsolidados: STATE.apuracaoAnteriorConsolidados,
-    cardOut26Override: STATE.cardOut26Override,
-    mesReferencia: mes,
-    sensitivityMode: STATE.sensitivityMode,
-  });
+  // Mesmas opções do recálculo completo (opcoesDoMotor): o ajuste do Gerador aplicado é preservado (D-10).
+  // O mês altera somente as colunas mensais do Card (autoteste F-05).
+  STATE.resultados = executarApuracaoJS(STATE.obras, opcoesDoMotor(mes));
   renderCardTable();
 }
 
@@ -3479,27 +3640,39 @@ document.addEventListener("keydown", e => {
 /* ============================================================================
    8. EXPLORADOR GRANULAR DE OBRAS (13 FILTROS + ORDENAÇÃO + KPIs DINÂMICOS)
    ============================================================================ */
-function atualizarRegionaisObras() {
-  const d = document.getElementById("fObDist").value;
+// Distribuidora efetiva da aba Obras: o escopo global ou, com escopo "Todas", um recorte local fora da hierarquia
+function obrasDistEfetiva() {
+  return FILTROS.escopo.dist || (document.getElementById("fObDist") || {}).value || "";
+}
+function atualizarRegionaisObras(avisar = false) {
+  const d = obrasDistEfetiva();
   const sel = document.getElementById("fObReg");
   const cur = sel.value;
   const regs = [...new Set(STATE.obras.filter(o => !d || o.dist === d).map(o => o.reg))].sort();
   sel.innerHTML = `<option value="">Todas</option>` + regs.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
   if (regs.includes(cur)) sel.value = cur;
+  else if (cur && avisar) showToast(`Regional “${cur}” não existe em ${d || "este escopo"}: filtro de Obras removido.`);
 }
 
+// Limpa só os filtros locais da aba Obras; o escopo global (Distribuidora) é mantido
 function limparFiltrosObras() {
-  ["fObSearch","fObOrig","fObDist","fObReg","fObMes","fObProg","fObSafra","fObStatus","fObCli","fObP1","fObNota","fObAdFaixa","fObAudit"].forEach(id => {
+  ["fObSearch","fObOrig","fObReg","fObMes","fObProg","fObSafra","fObStatus","fObCli","fObP1","fObNota","fObAdFaixa","fObAudit"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = "";
   });
+  const ob = document.getElementById("fObDist");
+  if (ob) ob.value = FILTROS.escopo.dist;
   atualizarRegionaisObras();
   filtrarObras(1);
 }
 
 function abrirExploradorComFiltro(cfg = {}) {
+  // Recorte de navegação: só altera o escopo global se apontar para outra distribuidora (com opção de desfazer)
+  if (cfg.dist && cfg.dist !== FILTROS.escopo.dist) {
+    if (distOficiais().includes(cfg.dist)) setEscopoDist(cfg.dist, { origem: "recorte de gráfico", desfazer: true, semRender: true });
+  }
   limparFiltrosObras();
-  if (cfg.dist) { document.getElementById("fObDist").value = cfg.dist; atualizarRegionaisObras(); }
+  if (cfg.dist && !distOficiais().includes(cfg.dist)) { document.getElementById("fObDist").value = cfg.dist; atualizarRegionaisObras(); }
   if (cfg.reg) document.getElementById("fObReg").value = cfg.reg;
   if (cfg.regNorm) {
     const found = [...document.getElementById("fObReg").options].find(op => normalizarTexto(op.value) === cfg.regNorm);
@@ -3532,7 +3705,7 @@ function sortObras(key) {
 function filtrarObras(page = 1) {
   const q = normalizarTexto(document.getElementById("fObSearch").value);
   const orig = document.getElementById("fObOrig").value;
-  const dist = document.getElementById("fObDist").value;
+  const dist = obrasDistEfetiva(); // escopo global (ou recorte local fora da hierarquia)
   const reg = document.getElementById("fObReg").value;
   const mes = document.getElementById("fObMes").value;
   const prog = document.getElementById("fObProg").value;
@@ -3621,6 +3794,14 @@ function filtrarObras(page = 1) {
 
   document.getElementById("obrasStatsSub").innerHTML =
     `Exibindo <b>${fmtInt(filtered.length)}</b> de <b>${fmtInt(STATE.obras.length)}</b> obras • Sem P1: <b>${fmtPct(pctP1)}</b> • Aderência elegível: <b>${fmtPct(mediaAd)}</b> (${fmtInt(eleg.length)} obras)`;
+
+  {
+    const dEf = obrasDistEfetiva();
+    const semGranular = dEf && !STATE.obras.some(o => o.dist === dEf);
+    renderEscopoAplicado("escObras", (FILTROS.escopo.dist ? "" : (dEf ? `recorte local: <b>${escapeHtml(dEf)}</b> (fora da hierarquia oficial) · ` : "")) +
+      `<strong>${fmtInt(filtered.length)}</strong> obras no recorte · KPIs do recorte, não oficiais` +
+      (semGranular ? ` · <span class="selo-ref">${escapeHtml(dEf)} é apurada pelo controle próprio (RN-30): não há obras individuais nesta base</span>` : ""));
+  }
 
   const start = (page - 1) * STATE.obrasPageSize;
   const slice = filtered.slice(start, start + STATE.obrasPageSize);
@@ -3711,6 +3892,7 @@ function atualizarSimRegSelect() {
 
 function abrirSimuladorPara(distNorm, regNorm) {
   resetSimulador();
+  STATE.simSemeado = true; // escopo explícito vindo de um alerta/Raio-X prevalece sobre a semente do cabeçalho
   document.getElementById("simEscopo").value = distNorm || "ALL";
   atualizarSimRegSelect();
   if (regNorm) document.getElementById("simRegional").value = regNorm;
@@ -4108,6 +4290,7 @@ function executarAutoTestes(notify = false) {
 
   try { ncAutoTestes(add, cmp); } catch (err) { add("NC. Suíte de testes do módulo NC", false, err.message); }
   try { ncAutoTestesCliente(add); } catch (err) { add("NC. Testes do cruzamento de cliente", false, err.message); }
+  try { testesArquiteturaFiltros(add); } catch (err) { add("F. Testes da arquitetura de filtros", false, err.message); }
 
   const passed = tests.filter(t => t.ok).length;
   const allPass = passed === tests.length;
@@ -4555,34 +4738,669 @@ function switchTab(tabId) {
   const isNC = NC_TABS.includes(tabId);
   document.getElementById("ncFilterBar").classList.toggle("open", isNC);
   if (isNC) ncRenderAtivo();
-  if (tabId === "simauto") safeRender("Simulador Automático", renderSimAuto, "saKpis");
+  renderIndAtivo();
+  if (tabId === "simauto") { safeRender("Simulador Automático", renderSimAuto, "saKpis"); semearEscopoSimulacao("sa"); }
+  if (tabId === "simulador") semearEscopoSimulacao("sim");
   if (tabId === "gerador") safeRender("Gerador de Notas", renderGerador, "genConteudo");
+  atualizarAplicabilidadeCabecalho(tabId);
+  ncUiResetCompacto();
+  navMostrarAbaAtiva();
+  persistirFiltrosNaUrl();
+  if (typeof ajustarOffsetsFixos === "function") ajustarOffsetsFixos();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function onGlobalFilterChange() {
-  STATE.globalDist = document.getElementById("globalDistFilter").value;
-  atualizarContextoRibbon();
-  safeRender("Executivo", renderExecutivo, "execKpis");
-  safeRender("Qualidade", renderQualidadeTab, "qualKpis");
-  ncSyncGlobalDist();
+/* ============================================================================
+   13a. ARQUITETURA DE FILTROS — ESCOPO, LENTES E PARÂMETROS
+   Regras (ANALISE_ARQUITETURA_FILTROS.md):
+   • Escopo seleciona unidades/registros; nunca entra no motor de apuração.
+   • O motor recebe do estado de filtros somente sensitivityMode e mesReferencia
+     (opcoesDoMotor). Verificado pelos autotestes F-01 a F-03.
+   • Cada filtro declara onde se aplica (FILTROS_APLICA); o re-render das abas de
+     indicadores é preguiçoso (IND_SUJO), como já ocorria nas abas NC (NC.dirty).
+   ============================================================================ */
+function distOficiais() { return RAW_EMBEDDED.distribuidoras_ordem; }
+
+// Onde cada controle do cabeçalho se aplica, por aba. Usado na sinalização visual.
+const FILTROS_APLICA = {
+  dist: {
+    executivo: "seleciona a unidade dos KPIs e filtra ranking, gráficos de obras, alertas e KPIs NC",
+    regionais: "filtra as regionais", qualidade: "filtra Pareto e ranking por regional (KPIs do Grupo ficam como referência)",
+    card: "filtra os indicadores (a linha do Grupo fica como referência)", obras: "filtra as obras",
+    ncpanorama: "filtra", ncpareto: "filtra", ncsla: "filtra", ncparceiros: "filtra", ncresp: "filtra", ncexplorer: "filtra",
+    simulador: "preenche o escopo da simulação na primeira visita", simauto: "preenche o escopo da simulação na primeira visita",
+  },
+  cli: {
+    executivo: "filtra apenas os blocos de Não Conformidades (RN-08)",
+    ncpanorama: "filtra", ncpareto: "filtra", ncsla: "filtra", ncparceiros: "filtra", ncresp: "filtra", ncexplorer: "filtra",
+  },
+  sens: {
+    executivo: "altera aderência, notas, histograma e série", regionais: "altera aderência e notas",
+    card: "altera a aderência acumulada e mensal", simulador: "altera a base da simulação",
+  },
+};
+const NAO_APLICA_MOTIVO = {
+  auditoria: "a Conciliação usa janela e cliente próprios (RN-62)",
+  gerador: "o Gerador usa base mestre, corte e modo oficial próprios (RN-53)",
+  simauto: "o Simulador Automático usa sempre o modo oficial",
+  qualidade: "a Qualidade não depende da aderência (RN-34)",
+  obras: "o Explorador de Obras não segue a sensibilidade (D-22)",
+  bases: "a importação não depende de filtros",
+};
+
+// Opções do motor derivadas do estado de filtros: lista FECHADA (barreira do motor).
+const CHAVES_FILTRO_NO_MOTOR = Object.freeze(["sensitivityMode", "mesReferencia"]);
+function opcoesDoMotor(mesReferencia) {
+  return {
+    faixas: STATE.faixas,
+    pesos: STATE.pesos,
+    complementos: STATE.complementos,
+    goConsolidadoOverride: STATE.goConsolidadoOverride,
+    apuracaoAnteriorConsolidados: STATE.apuracaoAnteriorConsolidados,
+    cardOut26Override: STATE.cardOut26Override,
+    mesReferencia: mesReferencia || (document.getElementById("cardMesSelect") || {}).value || STATE.meta.mes_referencia || "2026-10",
+    sensitivityMode: FILTROS.parametros.sens,
+    simDeltas: (typeof GEN !== "undefined" && GEN.aplicado && GEN.sp1Aplicado && Object.keys(GEN.sp1Aplicado).length) ? { escopo: "__NENHUM__", p1PP: 0, defPP: 0, adPP: 0, fisico: GEN.sp1Aplicado } : null,
+  };
 }
 
-function setSensitivityMode(mode) {
-  STATE.sensitivityMode = mode;
+// ---------- Render preguiçoso das abas de indicadores ----------
+const IND_MODULOS = {
+  executivo: ["Visão Executiva", () => renderExecutivo(), "execKpis"],
+  regionais: ["Regionais", () => renderRegionaisTable(), "regKpis"],
+  qualidade: ["Qualidade & Passivo", () => renderQualidadeTab(), "qualKpis"],
+  card: ["Card de Metas", () => renderCardTable(), "tblCard"],
+  obras: ["Obras", () => filtrarObras(STATE.obrasPage || 1), "tblObras"],
+};
+const IND_SUJO = {};
+function marcarIndSujo(ids) { for (const id of ids) IND_SUJO[id] = true; }
+function marcarIndLimpo(ids) { for (const id of ids) IND_SUJO[id] = false; }
+function renderIndAtivo() {
+  const tab = ncTabAtiva();
+  if (!IND_SUJO[tab] || !IND_MODULOS[tab]) return;
+  IND_SUJO[tab] = false;
+  const [nome, fn, cont] = IND_MODULOS[tab];
+  safeRender(nome, fn, cont);
+}
+
+// ---------- Setters (únicas portas de entrada do estado global) ----------
+function setEscopoDist(v, opts = {}) {
+  v = v || "";
+  if (v && !distOficiais().includes(v)) v = "";
+  const ant = FILTROS.escopo.dist;
+  if (v === ant) { sincronizarControlesFiltros(); return false; }
+  FILTROS.escopo.dist = v;
+  aoMudarFiltros(["escopo.dist"], opts);
+  if (opts.desfazer) {
+    toastComAcao(`Escopo alterado para ${v || "Grupo Equatorial (todas)"}${opts.origem ? ` (${opts.origem})` : ""}.`, "Desfazer", () => setEscopoDist(ant, { origem: "desfazer" }));
+  }
+  return true;
+}
+function setLenteCli(v, opts = {}) {
+  v = v || "";
+  if (FILTROS.lentes.cli === v) { sincronizarControlesFiltros(); return false; }
+  FILTROS.lentes.cli = v;
+  aoMudarFiltros(["lentes.cli"], opts);
+  return true;
+}
+function setSensibilidade(mode) {
+  mode = mode || "oficial";
+  if (FILTROS.parametros.sens === mode) { sincronizarControlesFiltros(); return false; }
+  FILTROS.parametros.sens = mode;
+  aoMudarFiltros(["parametros.sens"]);
+  return true;
+}
+
+// Orquestração central: decide o que recalcular e o que marcar como "sujo".
+function aoMudarFiltros(chaves, opts = {}) {
+  const tem = k => chaves.includes(k);
+  sincronizarControlesFiltros();
+  if (tem("parametros.sens")) {
+    recalcularERenderizar();                 // única mudança que reexecuta o motor
+  }
+  if (tem("escopo.dist")) {
+    marcarIndSujo(["executivo", "regionais", "qualidade", "card", "obras"]);
+  }
+  if (tem("lentes.cli") || tem("parametros.corteNC")) {
+    marcarIndSujo(["executivo"]);
+    atualizarBadgesNC();
+  }
+  if (NC.ok && (tem("escopo.dist") || tem("lentes.cli") || tem("parametros.corteNC"))) {
+    NC.expDim = opts.manterRecorte ? NC.expDim : null;
+    NC.expAudit = opts.manterRecorte ? NC.expAudit : null;
+    ncAplicarFiltros();
+  }
+  atualizarContextoRibbon();
+  if (!opts.semRender) {
+    renderIndAtivo();
+    ncRenderAtivo();
+  }
+  persistirFiltrosNaUrl();
+}
+
+// Estado → DOM. Nenhuma função de cálculo lê estes controles para o escopo global.
+function sincronizarControlesFiltros() {
+  const d = FILTROS.escopo.dist, c = FILTROS.lentes.cli;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el && el.value !== v && [...el.options].some(o => o.value === v)) el.value = v; };
+  setV("globalDistFilter", d);
+  setV("fRegDist", d);
+  setV("fCardDist", d);
+  // Obras: espelha o escopo; valores fora da hierarquia são recorte local (só quando o escopo é "Todas")
+  const ob = document.getElementById("fObDist");
+  if (ob) {
+    if (d) setV("fObDist", d);
+    else if (distOficiais().includes(ob.value)) ob.value = "";
+    atualizarRegionaisObras(true);
+  }
+  // Barra NC
+  const nd = document.getElementById("ncfDist");
+  if (nd && NC.ok && nd.value !== d) {
+    nd.value = d;
+    const reg = document.getElementById("ncfReg");
+    const antes = reg ? reg.value : "";
+    ncPopularRegionais();
+    if (reg && antes && antes !== "-1" && d) {
+      const h = NC.hierKeys[Number(antes)];
+      if (!h || h.dist !== d) {
+        reg.value = "";
+        showToast(`Regional NC “${h ? h.reg : antes}” não pertence a ${d}: filtro removido.`);
+      }
+    }
+  }
+  setV("globalCliFilter", c);
+  setV("ncfCli", c);
   document.querySelectorAll("#sensitivityToggle .seg-btn").forEach(b => {
-    const isAct = b.dataset.mode === mode;
+    const isAct = b.dataset.mode === FILTROS.parametros.sens;
     b.classList.toggle("active", isAct);
-    b.classList.toggle("sim-warn", isAct && mode !== "oficial");
-  });
-  recalcularERenderizar();
+    b.classList.toggle("sim-warn", isAct && FILTROS.parametros.sens !== "oficial");
+  });  ncUiAtualizar();
+}
+
+// Handlers dos controles do cabeçalho (nomes mantidos por compatibilidade com o HTML)
+function onGlobalFilterChange() {
+  setEscopoDist(document.getElementById("globalDistFilter").value, { origem: "cabeçalho" });
+}
+function setSensitivityMode(mode) { setSensibilidade(mode); }
+
+function onObrasDistChange(v) {
+  if (!v || distOficiais().includes(v)) { setEscopoDist(v, { origem: "Obras" }); filtrarObras(1); return; }
+  // Distribuidora fora da hierarquia oficial: recorte local da aba Obras (o escopo global não a contém)
+  if (FILTROS.escopo.dist) setEscopoDist("", { origem: "Obras", semRender: true });
+  document.getElementById("fObDist").value = v;
+  atualizarRegionaisObras();
+  filtrarObras(1);
 }
 
 function resetContextoOficial() {
-  if (STATE.globalCli) { document.getElementById("globalCliFilter").value = ""; onGlobalCliChange(); }
-  STATE.globalDist = "";
-  document.getElementById("globalDistFilter").value = "";
-  setSensitivityMode("oficial");
+  const chaves = [];
+  if (FILTROS.escopo.dist) { FILTROS.escopo.dist = ""; chaves.push("escopo.dist"); }
+  if (FILTROS.lentes.cli) { FILTROS.lentes.cli = ""; chaves.push("lentes.cli"); }
+  if (NC.ok) {
+    ncLimparCamposNivel2();
+    if (NC.maxDay && NC.corteDay !== NC.maxDay) {
+      NC.corteDay = NC.maxDay;
+      ncRecalcularAging();
+      document.getElementById("ncfCorte").value = ncDayToISO(NC.corteDay);
+      logAudit("INFO", "Data de corte NC restaurada", `Padrão ${ncDayBR(NC.corteDay)} (RN-42)`);
+    }
+    chaves.push("parametros.corteNC"); // força reaplicar os filtros NC limpos
+  }
+  if (FILTROS.parametros.sens !== "oficial") { FILTROS.parametros.sens = "oficial"; chaves.push("parametros.sens"); }
+  aoMudarFiltros(chaves);
+  showToast("Contexto oficial restaurado: escopo, lente NC, filtros NC, corte padrão e modo Oficial.");
+}
+
+function limparFiltrosCabecalho() {
+  const chaves = [];
+  if (FILTROS.escopo.dist) { FILTROS.escopo.dist = ""; chaves.push("escopo.dist"); }
+  if (FILTROS.lentes.cli) { FILTROS.lentes.cli = ""; chaves.push("lentes.cli"); }
+  if (chaves.length) aoMudarFiltros(chaves);
+}
+
+function abrirCorteNC() {
+  if (!NC_TABS.includes(ncTabAtiva())) switchTab("ncsla");
+  setTimeout(() => { const el = document.getElementById("ncfCorte"); if (el) { el.focus(); if (el.showPicker) try { el.showPicker(); } catch (e) { /* noop */ } } }, 60);
+}
+
+// Ação de limpar do cabeçalho, na mesma linha dos filtros. Os filtros ativos são indicados pelo
+// destaque do próprio seletor (classe f-ativo); sensibilidade e corte têm sinalização própria.
+function renderChipsFiltros() {
+  const box = document.getElementById("ctxAtivos");
+  if (!box) return;
+  actClear("ctxchips");
+  if (FILTROS.escopo.dist || FILTROS.lentes.cli) {
+    const a = act(() => limparFiltrosCabecalho(), "ctxchips");
+    box.innerHTML = `<button class="btn btn-outline btn-xs" data-act="${a}" title="Limpa Distribuidora e Cliente NC. Filtros NC e filtros de cada aba são mantidos.">✕ Limpar</button>`;
+  } else box.innerHTML = "";
+  atualizarEstadoAtivoFiltros();
+}
+
+// Esmaece no cabeçalho o que não se aplica à aba atual e explica o porquê
+function atualizarAplicabilidadeCabecalho(tab) {
+  tab = tab || ncTabAtiva();
+  const zonas = [["ctxZonaEscopo", "dist", "🌐 Distribuidora"], ["ctxZonaNC", "cli", "🔎 Lente NC"], ["ctxZonaCalculo", "sens", "⚙ Sensibilidade"]];
+  for (const [id, k, nome] of zonas) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const ap = FILTROS_APLICA[k][tab];
+    el.classList.toggle("ctx-na", !ap);
+    el.title = ap ? `${nome} nesta aba: ${ap}.` : `${nome} não se aplica a esta aba${NAO_APLICA_MOTIVO[tab] ? `: ${NAO_APLICA_MOTIVO[tab]}` : ""}.`;
+  }
+  // Nas abas NC a data de corte já está na barra de filtros NC: evita a duplicidade no cabeçalho
+  const chC = document.getElementById("chipCorteNC");
+  if (chC) chC.hidden = NC_TABS.includes(tab);
+  renderChipsFiltros();
+}
+
+// Linha "Escopo aplicado" dentro dos cards de dados
+function renderEscopoAplicado(id, detalhe) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const d = FILTROS.escopo.dist;
+  el.innerHTML = `<span>Escopo aplicado:</span> <span class="fchip f-global" style="padding-right:8px">🌐 ${d ? `<b>${escapeHtml(d)}</b>` : "Grupo Equatorial (todas)"}</span>${detalhe ? `<span>· ${detalhe}</span>` : ""}`;
+}
+
+// Semente do escopo dos simuladores: só na primeira visita (ou por ação explícita)
+function semearEscopoSimulacao(qual) {
+  if (qual === "sim" && !STATE.simSemeado) { STATE.simSemeado = true; if (FILTROS.escopo.dist) usarEscopoCabecalho("sim", true); }
+  if (qual === "sa" && !STATE.saSemeado) { STATE.saSemeado = true; if (FILTROS.escopo.dist) usarEscopoCabecalho("sa", true); }
+}
+function usarEscopoCabecalho(qual, silencioso = false) {
+  const v = FILTROS.escopo.dist ? normalizarTexto(FILTROS.escopo.dist) : "";
+  if (qual === "sim") {
+    const sel = document.getElementById("simEscopo");
+    if (!sel) return;
+    sel.value = v || "ALL";
+    STATE.simSemeado = true;
+    atualizarSimRegSelect();
+    safeRender("Simulador", runSimulador, "simKpis");
+  } else {
+    const sel = document.getElementById("saEscopo");
+    if (!sel || !sel.options.length) return;
+    sel.value = v;
+    STATE.saSemeado = true;
+    safeRender("Simulador Automático", () => renderSimAutoResultados(false), "saKpis");
+  }
+  if (!silencioso) showToast(`Escopo da simulação: ${FILTROS.escopo.dist || "Grupo Equatorial (todas)"}.`);
+}
+
+// Toast com botão de ação (ex.: Desfazer)
+function toastComAcao(msg, rotulo, fn) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  const b = document.createElement("button");
+  b.className = "toast-acao";
+  b.textContent = rotulo;
+  b.onclick = () => { el.classList.remove("show"); fn(); };
+  el.appendChild(b);
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 6500);
+}
+
+// ---------- Persistência no endereço (aba, escopo e grupo de cliente) ----------
+// A sensibilidade NUNCA é persistida: a página sempre abre no modo Oficial.
+// Só grupos de cliente (G:) são persistidos: índices de cliente (C:) mudam a cada base.
+let URL_FILTROS_PENDENTES = null;
+let URL_FILTROS_PRONTA = false; // só grava no endereço depois de aplicar o endereço inicial
+function persistirFiltrosNaUrl() {
+  if (!URL_FILTROS_PRONTA || URL_FILTROS_PENDENTES) return; // ainda aplicando o endereço inicial
+  try {
+    const p = new URLSearchParams();
+    const t = ncTabAtiva();
+    if (t && t !== "executivo") p.set("aba", t);
+    if (FILTROS.escopo.dist) p.set("dist", FILTROS.escopo.dist);
+    if (FILTROS.lentes.cli && FILTROS.lentes.cli.startsWith("G:")) p.set("cli", FILTROS.lentes.cli);
+    const h = p.toString();
+    const novo = h ? "#" + h : "";
+    if (location.hash === novo || (!novo && !location.hash)) return;
+    try { history.replaceState(null, "", novo || (location.pathname + location.search)); }
+    catch (e) { if (novo) location.replace(novo); }
+  } catch (e) { /* noop */ }
+}
+function lerFiltrosDaUrl() {
+  try {
+    const p = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    const o = { aba: p.get("aba") || "", dist: p.get("dist") || "", cli: p.get("cli") || "" };
+    return (o.aba || o.dist || o.cli) ? o : null;
+  } catch (e) { return null; }
+}
+// Lido na carga do script, antes de qualquer gravação no endereço
+const URL_FILTROS_INICIAL = lerFiltrosDaUrl();
+function aplicarFiltrosDaUrlInicial() {
+  const o = URL_FILTROS_INICIAL;
+  URL_FILTROS_PRONTA = true;
+  if (!o) return;
+  URL_FILTROS_PENDENTES = o;
+  if (o.dist && distOficiais().includes(o.dist)) { FILTROS.escopo.dist = o.dist; aoMudarFiltros(["escopo.dist"], { semRender: true }); }
+  if (o.aba && document.getElementById("tab-" + o.aba)) switchTab(o.aba);
+  else renderIndAtivo();
+  if (!o.cli) URL_FILTROS_PENDENTES = null;
+}
+// Chamado quando a lista de clientes fica disponível (após o cruzamento com a Fiscalização)
+function aplicarClientePendenteDaUrl() {
+  const o = URL_FILTROS_PENDENTES;
+  if (!o) return;
+  URL_FILTROS_PENDENTES = null;
+  const sel = document.getElementById("globalCliFilter");
+  if (o.cli && NC.cliOk && sel && [...sel.options].some(op => op.value === o.cli)) setLenteCli(o.cli, { origem: "endereço" });
+  else persistirFiltrosNaUrl();
+}
+
+// ---------- Topo fixo: deslocamentos calculados (antes: top: 64px / 106px fixos) ----------
+function ajustarOffsetsFixos() {
+  const tb = document.querySelector(".topbar"), nv = document.getElementById("navBar"), cb = document.getElementById("contextBar");
+  if (!tb || !nv || !cb) return;
+  const hTb = tb.offsetHeight, hNv = nv.offsetHeight;
+  const ctxFixa = getComputedStyle(cb).position === "sticky";
+  const root = document.documentElement.style;
+  root.setProperty("--top-nav", hTb + "px");
+  root.setProperty("--top-ctx", (hTb + hNv) + "px");
+  root.setProperty("--top-nc", (hTb + hNv + (ctxFixa ? cb.offsetHeight : 0)) + "px");
+}
+(function iniciarOffsetsFixos() {
+  try {
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => ajustarOffsetsFixos());
+      [".topbar", "#navBar", "#contextBar"].forEach(s => { const el = document.querySelector(s); if (el) ro.observe(el); });
+    }
+    window.addEventListener("resize", ajustarOffsetsFixos);
+    ajustarOffsetsFixos();
+  } catch (e) { /* noop */ }
+})();
+
+// ============================================================================
+// 13b. APRESENTAÇÃO DOS FILTROS (somente interface: não lê nem altera regras)
+// Os <select> continuam sendo a fonte dos valores de nível 2 (lidos por ncLerFiltros
+// e escritos pelos drill-downs via ncAplicarRecorte). Aqui só se reflete o estado.
+// ============================================================================
+const NC_UI = { maisAberto: false, maisAtivosAnt: 0, nMais: 0, compacto: false, forcarExpandido: false };
+const NC_UI_MAIS = ["ncfNat", "ncfCat", "ncfCtr", "ncfParc", "ncfCorte"];
+const NC_UI_ROTULOS = { ncfReg: "Regional", ncfVal: "Validade", ncfPri: "Prioridade", ncfFase: "Fase", ncfMesIni: "Apontamento de", ncfMesFim: "Apontamento até", ncfNat: "Natureza", ncfCat: "Categoria", ncfCtr: "Fiscalizadora", ncfParc: "Parceiro", ncfCorte: "Corte" };
+
+function filtroEhAtivo(el) {
+  if (!el) return false;
+  if (el.id === "ncfCorte") return typeof NC !== "undefined" && NC.ok && NC.maxDay && NC.corteDay !== NC.maxDay;
+  return el.value !== (el.dataset.padrao ?? "");
+}
+function atualizarEstadoAtivoFiltros() {
+  document.querySelectorAll("#contextBar select[data-padrao], #ncFilterBar select[data-padrao], #ncfCorte")
+    .forEach(el => el.classList.toggle("f-ativo", filtroEhAtivo(el)));
+}
+function ncUiAtualizarBotaoMais() {
+  const btn = document.getElementById("ncbMaisBtn");
+  if (!btn) return;
+  btn.textContent = (NC_UI.maisAberto ? "− Menos filtros" : "+ Mais filtros") + (NC_UI.nMais ? ` (${NC_UI.nMais})` : "");
+  btn.classList.toggle("tem-ativos", NC_UI.nMais > 0);
+  btn.setAttribute("aria-expanded", NC_UI.maisAberto ? "true" : "false");
+  btn.title = NC_UI.nMais ? `${NC_UI.nMais} filtro(s) ativo(s) neste grupo: Natureza, Categoria, Fiscalizadora, Parceiro ou Data de corte` : "Natureza, Categoria, Fiscalizadora, Parceiro e Data de corte";
+}
+function ncUiToggleMais(forcar) {
+  NC_UI.maisAberto = typeof forcar === "boolean" ? forcar : !NC_UI.maisAberto;
+  const box = document.getElementById("ncbMais");
+  if (box) box.hidden = !NC_UI.maisAberto;
+  ncUiAtualizarBotaoMais();
+}
+function ncUiAtualizar() {
+  atualizarEstadoAtivoFiltros();
+  const bar = document.getElementById("ncFilterBar");
+  if (!bar) return;
+  // "Mais filtros": contador de ativos ocultos; abre sozinho quando um novo filtro do grupo é aplicado (ex.: drill-down)
+  NC_UI.nMais = NC_UI_MAIS.filter(id => filtroEhAtivo(document.getElementById(id))).length;
+  if (NC_UI.nMais > NC_UI.maisAtivosAnt && !NC_UI.maisAberto) ncUiToggleMais(true);
+  NC_UI.maisAtivosAnt = NC_UI.nMais;
+  ncUiAtualizarBotaoMais();
+  // Herdados do cabeçalho (os seletores espelho ficam ocultos)
+  const her = document.getElementById("ncHerdados");
+  if (her) {
+    const cliLab = FILTROS.lentes.cli ? (ncCliFiltroLabel(FILTROS.lentes.cli) || FILTROS.lentes.cli) : "Todos os clientes";
+    her.innerHTML = `Do cabeçalho: 🌐 <b>${escapeHtml(FILTROS.escopo.dist || "Todas as distribuidoras")}</b> · 🔎 <b>${escapeHtml(cliLab)}</b>`;
+    her.title = "Distribuidora e Cliente da fiscalização são definidos no cabeçalho e valem também para a Visão Executiva";
+  }
+  // Chips dos filtros NC ativos, com remoção individual
+  const box = document.getElementById("ncAtivos");
+  if (!box) return;
+  actClear("ncchips");
+  const chips = [];
+  for (const id of Object.keys(NC_UI_ROTULOS)) {
+    const el = document.getElementById(id);
+    if (!filtroEhAtivo(el)) continue;
+    const valor = id === "ncfCorte" ? ncDayBR(NC.corteDay) : (el.options[el.selectedIndex] || {}).text || el.value;
+    const a = act(() => ncUiRemoverFiltro(id), "ncchips");
+    chips.push(`<span class="fchip ${id === "ncfCorte" ? "f-param" : "f-nc"}">${escapeHtml(NC_UI_ROTULOS[id])}: <b>${escapeHtml(valor)}</b><button data-act="${a}" aria-label="Remover filtro ${escapeHtml(NC_UI_ROTULOS[id])}">×</button></span>`);
+  }
+  box.innerHTML = chips.length ? `<span class="ctx-label">Filtros NC ativos:</span>${chips.join("")}` : "";
+}
+// Remove um filtro NC usando os mesmos caminhos da interação manual (ncOnFilter / ncOnCorteChange)
+function ncUiRemoverFiltro(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (id === "ncfCorte") { el.value = ncDayToISO(NC.maxDay); ncOnCorteChange(); return; }
+  el.value = el.dataset.padrao ?? "";
+  ncOnFilter();
+}
+// Barra NC compacta ao rolar o conteúdo (libera espaço vertical); "Editar filtros" reabre
+function ncUiScroll() {
+  const bar = document.getElementById("ncFilterBar");
+  if (!bar || !bar.classList.contains("open")) return;
+  const y = window.scrollY || document.documentElement.scrollTop;
+  if (NC_UI.forcarExpandido) { if (y < 40) NC_UI.forcarExpandido = false; else return; }
+  const longa = document.documentElement.scrollHeight - window.innerHeight > 500;
+  const compactar = NC_UI.compacto ? y >= 40 : (y > 180 && longa);
+  if (compactar !== NC_UI.compacto) {
+    NC_UI.compacto = compactar;
+    bar.classList.toggle("compacto", compactar);
+  }
+}
+function ncUiExpandir() {
+  NC_UI.forcarExpandido = true;
+  NC_UI.compacto = false;
+  const bar = document.getElementById("ncFilterBar");
+  if (bar) bar.classList.remove("compacto");
+}
+function ncUiResetCompacto() {
+  NC_UI.compacto = false; NC_UI.forcarExpandido = false;
+  const bar = document.getElementById("ncFilterBar");
+  if (bar) bar.classList.remove("compacto");
+}
+window.addEventListener("scroll", ncUiScroll, { passive: true });
+
+// Botão "Base ⓘ": informações técnicas da base fora da linha de filtros
+function toggleBaseInfo(forcar) {
+  const pop = document.getElementById("basePopover"), btn = document.getElementById("btnBaseInfo");
+  if (!pop || !btn) return;
+  const abrir = typeof forcar === "boolean" ? forcar : pop.hidden;
+  pop.hidden = !abrir;
+  btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+}
+function atualizarAlertaBase() {
+  const pop = document.getElementById("basePopover"), dot = document.getElementById("baseAlerta"), btn = document.getElementById("btnBaseInfo");
+  if (!pop || !dot || !btn) return;
+  const alertas = [...pop.querySelectorAll(".ctx-chip.warn")].map(c => c.textContent.trim());
+  dot.hidden = alertas.length === 0;
+  btn.title = alertas.length ? `Atenção na base carregada: ${alertas.join(" · ")}` : "Informações da base carregada (hash, mês de referência, GO, relatório NC e bases)";
+}
+(function iniciarBaseInfo() {
+  try {
+    document.addEventListener("click", e => {
+      const pop = document.getElementById("basePopover");
+      if (pop && !pop.hidden && !e.target.closest(".base-info")) toggleBaseInfo(false);
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") toggleBaseInfo(false); });
+    const pop = document.getElementById("basePopover");
+    if (pop && typeof MutationObserver !== "undefined") {
+      new MutationObserver(atualizarAlertaBase).observe(pop, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+    }
+  } catch (e) { /* noop */ }
+})();
+
+// Navegação: setas quando as abas não cabem, roda do mouse rola na horizontal, aba ativa sempre visível
+function navAtualizarSetas() {
+  const nav = document.getElementById("navBar");
+  if (!nav) return;
+  const e = document.getElementById("navSetaEsq"), d = document.getElementById("navSetaDir");
+  const max = nav.scrollWidth - nav.clientWidth;
+  if (e) e.hidden = nav.scrollLeft <= 2;
+  if (d) d.hidden = max <= 2 || nav.scrollLeft >= max - 2;
+}
+function navRolar(dir) {
+  const nav = document.getElementById("navBar");
+  if (nav) nav.scrollBy({ left: dir * Math.max(240, nav.clientWidth * 0.6), behavior: "smooth" });
+}
+function navMostrarAbaAtiva() {
+  const nav = document.getElementById("navBar");
+  const t = nav && nav.querySelector(".nav-tab.active");
+  if (!t) return;
+  const l = t.offsetLeft, r = l + t.offsetWidth, folga = 44;
+  if (l < nav.scrollLeft + folga) nav.scrollLeft = Math.max(0, l - folga);
+  else if (r > nav.scrollLeft + nav.clientWidth - folga) nav.scrollLeft = r - nav.clientWidth + folga;
+  navAtualizarSetas();
+}
+(function iniciarNav() {
+  try {
+    const nav = document.getElementById("navBar");
+    if (!nav) return;
+    nav.addEventListener("scroll", navAtualizarSetas, { passive: true });
+    nav.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nav.scrollWidth > nav.clientWidth) { nav.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+    window.addEventListener("resize", navAtualizarSetas);
+    navAtualizarSetas();
+  } catch (e) { /* noop */ }
+})();
+
+// ---------- Autotestes de invariância da arquitetura de filtros (F-01 a F-09) ----------
+// Protegem: filtros de escopo/lente não alteram a apuração oficial; corte NC não altera fase/validade;
+// mês do Card só altera colunas mensais; sensibilidade não altera Qualidade nem controle GO; Conciliação
+// isolada (RN-62); controles espelhados coerentes com o estado único; cache NC coerente.
+function assinaturaApuracao(R, opts = {}) {
+  const f = v => v === null || v === undefined ? "-" : (typeof v === "number" ? v.toPrecision(15) : String(v));
+  const campos = opts.campos || ["aderencia", "obras_aderencia", "qualidade", "pct_sem_p1", "pct_defeitos_tratados", "nota_aderencia", "nota_qualidade", "nota_consolidada", "total_obras", "defeitos_apontados", "defeitos_tratados"];
+  const partes = [];
+  for (const u of [R.grupo, ...R.distribuidoras, ...R.regionais]) partes.push(`${u.distribuidora}|${u.regional || ""}|${campos.map(k => f(u[k])).join(",")}`);
+  if (opts.card !== false) for (const c of R.card_de_metas) partes.push(`${c.indicador}|${f(c.aderencia_acumulada)},${f(c.obras_acumulada)},${f(c.obras_sisco)}${opts.comMes ? `,${f(c.aderencia_mes)},${f(c.obras_mes)}` : ""}`);
+  return partes.join(";");
+}
+function testesArquiteturaFiltros(add) {
+  if (!STATE.resultados || !STATE.obras) return;
+  const salvo = { dist: FILTROS.escopo.dist, cli: FILTROS.lentes.cli };
+  const restaurar = () => { FILTROS.escopo.dist = salvo.dist; FILTROS.lentes.cli = salvo.cli; };
+  const mesAtual = (document.getElementById("cardMesSelect") || {}).value || STATE.meta.mes_referencia || "2026-10";
+
+  // F-01 — Distribuidora e Cliente não chegam ao motor (barreira; RN-08)
+  try {
+    const o1 = opcoesDoMotor(mesAtual);
+    FILTROS.escopo.dist = distOficiais()[distOficiais().length - 2] || "EQTL PA";
+    FILTROS.lentes.cli = "G:TAT";
+    const o2 = opcoesDoMotor(mesAtual);
+    restaurar();
+    const iguais = Object.keys(o1).length === Object.keys(o2).length && Object.keys(o1).every(k => o1[k] === o2[k] || JSON.stringify(o1[k]) === JSON.stringify(o2[k]));
+    const chavesOk = CHAVES_FILTRO_NO_MOTOR.every(k => k in o1);
+    add("F-01. Escopo e Cliente da fiscalização não entram no motor de apuração (RN-08)", iguais && chavesOk, iguais ? `Do estado de filtros, o motor recebe só: ${CHAVES_FILTRO_NO_MOTOR.join(", ")}` : "Opções do motor variaram com o escopo/cliente");
+  } catch (e) { restaurar(); add("F-01. Barreira do motor", false, e.message); }
+
+  // F-02 — Resultados exibidos = motor com os parâmetros atuais (sem estado defasado, ex.: D-10)
+  try {
+    const R = executarApuracaoJS(STATE.obras, opcoesDoMotor());
+    const ok = assinaturaApuracao(R, { comMes: true }) === assinaturaApuracao(STATE.resultados, { comMes: true });
+    add("F-02. Valores exibidos coincidem com o motor nos parâmetros vigentes", ok, ok ? "Grupo, distribuidoras, regionais e Card (acumulado e mês)" : "Resultado em memória difere do motor: recálculo pendente");
+  } catch (e) { add("F-02. Coerência dos resultados", false, e.message); }
+
+  // F-05 — Mês do Card altera só as colunas mensais; GO mensal vazio fora do mês do controle (RN-18)
+  try {
+    const meses = [...new Set(STATE.obras.filter(o => o.origem_norm === "SISCO" && o.anomes).map(o => o.anomes))].sort();
+    const outro = meses.filter(m => m !== mesAtual).pop();
+    if (outro) {
+      const Ra = executarApuracaoJS(STATE.obras, opcoesDoMotor(mesAtual));
+      const Rb = executarApuracaoJS(STATE.obras, opcoesDoMotor(outro));
+      let ok = assinaturaApuracao(Ra) === assinaturaApuracao(Rb);
+      let det = `Acumulados e notas idênticos entre ${mesAtual} e ${outro}`;
+      const ovMes = STATE.cardOut26Override ? (STATE.cardOut26Override.__mes || "2026-10") : null;
+      const goGranular = STATE.obras.some(o => o.dist_norm === "EQTL GO");
+      if (ovMes && !goGranular && outro !== ovMes) {
+        const goRows = Rb.card_de_metas.filter(r => r.distribuidora === "EQTL GO");
+        const goVazio = goRows.length > 0 && goRows.every(r => r.aderencia_mes === null && !r.obras_mes);
+        ok = ok && goVazio;
+        det += goVazio ? `; GO mensal vazio em ${outro} (RN-18)` : `; GO mensal não vazio em ${outro}`;
+      }
+      add("F-05. Mês do Card altera somente as colunas mensais", ok, det);
+    }
+  } catch (e) { add("F-05. Mês do Card", false, e.message); }
+
+  // F-06 — Sensibilidade não altera Qualidade nem a aderência do controle GO (RN-34)
+  try {
+    const camposQ = ["qualidade", "pct_sem_p1", "pct_defeitos_tratados", "nota_qualidade", "total_obras", "defeitos_apontados", "defeitos_tratados"];
+    const base = { ...opcoesDoMotor(mesAtual), sensitivityMode: "oficial" };
+    const Ro = executarApuracaoJS(STATE.obras, base);
+    const Rz = executarApuracaoJS(STATE.obras, { ...base, sensitivityMode: "sem_zeros" });
+    let ok = assinaturaApuracao(Ro, { campos: camposQ, card: false }) === assinaturaApuracao(Rz, { campos: camposQ, card: false });
+    if (STATE.goConsolidadoOverride && STATE.goConsolidadoOverride.aderencia !== null) {
+      const g1 = Ro.distIndex.get("EQTL GO"), g2 = Rz.distIndex.get("EQTL GO");
+      ok = ok && g1 && g2 && g1.aderencia === g2.aderencia;
+    }
+    add("F-06. Sensibilidade não altera Qualidade nem o controle GO (RN-34)", ok, "Comparado Oficial × Sem zeros");
+  } catch (e) { add("F-06. Sensibilidade", false, e.message); }
+
+  if (!NC.ok) return;
+
+  // F-04 — Data de corte NC altera aging/vencimento, nunca fase nem validade (seção 6.1)
+  try {
+    const sv = { corte: NC.corteDay, age: NC.age, venc: NC.venc, fase: NC.fase, val: NC.val };
+    const fp = arr => { let h = 0; for (let i = 0; i < arr.length; i++) h = (h * 31 + arr[i]) | 0; return h; };
+    const fFase = fp(NC.fase), fVal = fp(NC.val);
+    let mudouAging = false;
+    try {
+      NC.corteDay = sv.corte - 90;
+      ncRecalcularAging();
+      for (let i = 0; i < NC.n && !mudouAging; i++) if (NC.age[i] !== sv.age[i] || NC.venc[i] !== sv.venc[i]) mudouAging = true;
+    } finally { NC.corteDay = sv.corte; NC.age = sv.age; NC.venc = sv.venc; }
+    const ok = NC.fase === sv.fase && NC.val === sv.val && fp(NC.fase) === fFase && fp(NC.val) === fVal && mudouAging;
+    add("F-04. Data de corte NC altera aging e vencimento, não fase nem validade", ok, ok ? "Fase e validade idênticas com corte −90 dias" : "Fase/validade alteradas ou aging insensível ao corte");
+  } catch (e) { add("F-04. Data de corte NC", false, e.message); }
+
+  // F-07 — Conciliação ignora Distribuidora e Cliente do cabeçalho (RN-62)
+  try {
+    renderConciliacao();
+    const a = JSON.stringify(NC.lastConc || []);
+    FILTROS.escopo.dist = "EQTL PA"; FILTROS.lentes.cli = "G:TAT";
+    try { renderConciliacao(); } finally { restaurar(); }
+    const b = JSON.stringify(NC.lastConc || []);
+    renderConciliacao();
+    add("F-07. Conciliação não segue os filtros do cabeçalho (RN-62)", a === b, "Mesmo resultado com e sem PA + Tático no cabeçalho");
+  } catch (e) { restaurar(); add("F-07. Conciliação isolada", false, e.message); }
+
+  // F-08 — Controles espelhados refletem o estado único (sem divergência entre cabeçalho e abas)
+  try {
+    const d = FILTROS.escopo.dist, c = FILTROS.lentes.cli, div = [];
+    const chk = (id, v) => { const el = document.getElementById(id); if (el && el.options && el.options.length && el.value !== v) div.push(`${id}="${el.value}"`); };
+    chk("globalDistFilter", d); chk("fRegDist", d); chk("fCardDist", d); chk("ncfDist", d);
+    if (d) chk("fObDist", d);
+    if (NC.cliOk) { chk("globalCliFilter", c); chk("ncfCli", c); }
+    add("F-08. Controles de Distribuidora e Cliente coerentes com o estado único", div.length === 0, div.length ? `Divergentes: ${div.join(", ")}` : `Escopo "${d || "Todas"}" · Cliente "${c || "Todos"}"`);
+  } catch (e) { add("F-08. Espelhos", false, e.message); }
+
+  // F-09 — Cache de índices NC do escopo coincide com a varredura direta
+  try {
+    const d = FILTROS.escopo.dist;
+    const viaCache = ncIdxEscopo(d);
+    const direto = ncFiltrar({ dist: d, reg: "", val: "", pri: "", nat: "", cat: "", fase: "", ctr: "", parc: "", mesIni: "", mesFim: "", cli: FILTROS.lentes.cli }, true);
+    let ok = viaCache.length === direto.length;
+    for (let k = 0; ok && k < direto.length; k++) if (viaCache[k] !== direto[k]) ok = false;
+    add("F-09. Cache de índices NC coerente com a varredura completa", ok, `${fmtInt(direto.length)} registros no escopo`);
+  } catch (e) { add("F-09. Cache NC", false, e.message); }
+}
+
+// Badges da navegação que dependem da lente NC (antes só atualizados dentro do Executivo)
+function atualizarBadgesNC() {
+  const b = document.getElementById("badgeNC");
+  if (b) b.textContent = NC.ok ? (NC.n >= 1000 ? Math.round(NC.n / 1000) + "k" : String(NC.n)) : "—";
+  if (!NC.ok) return;
+  const idx = ncIdxEscopo("");
+  const bv = document.getElementById("badgeVenc");
+  if (bv) { const T = ncTotal(idx); bv.textContent = T.venc >= 1000 ? (T.venc / 1000).toFixed(1).replace(".", ",") + "k" : String(T.venc); }
+  const br = document.getElementById("badgeResp");
+  if (br) { let n = 0; for (const i of idx) { const f = NC.fase[i]; if (NC.val[i] && f !== F_COR && f !== F_JUS && f !== F_INV && ncArea(i) === 0) n++; } br.textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(".", ",") + "k" : String(n); }
 }
 
 function atualizarContextoRibbon() {
@@ -4607,7 +5425,15 @@ function atualizarContextoRibbon() {
   } else {
     warnBanner.style.display = "none";
   }
-  btnReset.style.display = (STATE.globalDist || STATE.globalCli || STATE.sensitivityMode !== "oficial") ? "inline-flex" : "none";
+  const corteAlterado = typeof NC !== "undefined" && NC.ok && NC.maxDay && NC.corteDay !== NC.maxDay;
+  btnReset.style.display = (FILTROS.escopo.dist || FILTROS.lentes.cli || FILTROS.parametros.sens !== "oficial" || corteAlterado) ? "inline-flex" : "none";
+  const chCorte = document.getElementById("chipCorteNC");
+  if (chCorte) {
+    const ok = typeof NC !== "undefined" && NC.ok;
+    chCorte.textContent = ok ? `Corte NC: ${ncDayBR(NC.corteDay)}${corteAlterado ? " ✎" : ""}` : "Corte NC: —";
+    chCorte.classList.toggle("warn", Boolean(corteAlterado));
+  }
+  atualizarAplicabilidadeCabecalho();
 }
 
 function popularSelects() {
@@ -4616,12 +5442,24 @@ function popularSelects() {
   document.getElementById("globalDistFilter").innerHTML = `<option value="">Grupo Equatorial (Todas)</option>` + dists.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
   document.getElementById("globalDistFilter").value = STATE.globalDist;
   document.getElementById("fRegDist").innerHTML = distOpts;
-  document.getElementById("fCardDist").innerHTML = `<option value="">Todas</option><option value="GRUPO EQUATORIAL">GRUPO EQUATORIAL</option>` + dists.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+  document.getElementById("fRegDist").value = STATE.globalDist;
+  // Card: a linha do Grupo é sempre exibida como referência; o seletor espelha o escopo global
+  document.getElementById("fCardDist").innerHTML = distOpts;
+  document.getElementById("fCardDist").value = STATE.globalDist;
   document.getElementById("simEscopo").innerHTML = `<option value="ALL">Todas as Distribuidoras (Grupo)</option>` + dists.map(d => `<option value="${escapeHtml(normalizarTexto(d))}">${escapeHtml(d)}</option>`).join("");
 
   const uniqSorted = fn => [...new Set(STATE.obras.map(fn).filter(Boolean))].sort();
-  document.getElementById("fObDist").innerHTML = `<option value="">Todas</option>` + uniqSorted(o => o.dist).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
-  atualizarRegionaisObras();
+  // Obras: as 7 distribuidoras oficiais (mesmo sem obras individuais, como GO — RN-30) + as fora da hierarquia
+  const obPorDist = new Map();
+  for (const o of STATE.obras) obPorDist.set(o.dist, (obPorDist.get(o.dist) || 0) + 1);
+  const foraHier = [...obPorDist.keys()].filter(v => v && !dists.includes(v)).sort();
+  const elObDist = document.getElementById("fObDist");
+  const obDistAnt = elObDist.value;
+  elObDist.innerHTML = `<option value="">Todas</option>` +
+    dists.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)} (${fmtInt(obPorDist.get(v) || 0)})</option>`).join("") +
+    (foraHier.length ? `<optgroup label="Fora da hierarquia oficial (recorte local)">` + foraHier.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)} (${fmtInt(obPorDist.get(v))})</option>`).join("") + `</optgroup>` : "");
+  elObDist.value = STATE.globalDist || (foraHier.includes(obDistAnt) ? obDistAnt : "");
+  atualizarRegionaisObras(true);
   document.getElementById("fObMes").innerHTML = `<option value="">Todos</option>` + uniqSorted(o => o.anomes).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
   document.getElementById("fObProg").innerHTML = `<option value="">Todos</option>` + uniqSorted(o => o.programa).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
   document.getElementById("fObSafra").innerHTML = `<option value="">Todas</option>` + uniqSorted(o => o.safra).reverse().map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
@@ -4634,19 +5472,9 @@ function popularSelects() {
 }
 
 function recalcularERenderizar() {
-  const mesRef = document.getElementById("cardMesSelect").value || STATE.meta.mes_referencia || "2026-10";
-  STATE.resultados = executarApuracaoJS(STATE.obras, {
-    faixas: STATE.faixas,
-    pesos: STATE.pesos,
-    complementos: STATE.complementos,
-    goConsolidadoOverride: STATE.goConsolidadoOverride,
-    apuracaoAnteriorConsolidados: STATE.apuracaoAnteriorConsolidados,
-    cardOut26Override: STATE.cardOut26Override,
-    mesReferencia: mesRef,
-    sensitivityMode: STATE.sensitivityMode,
-    simDeltas: (typeof GEN !== "undefined" && GEN.aplicado && GEN.sp1Aplicado && Object.keys(GEN.sp1Aplicado).length) ? { escopo: "__NENHUM__", p1PP: 0, defPP: 0, adPP: 0, fisico: GEN.sp1Aplicado } : null,
-  });
+  STATE.resultados = executarApuracaoJS(STATE.obras, opcoesDoMotor());
   atualizarContextoRibbon();
+  marcarIndLimpo(["executivo", "regionais", "qualidade", "card"]);
   safeRender("Visão Executiva", renderExecutivo, "execKpis");
   safeRender("Regionais", renderRegionaisTable, "regKpis");
   safeRender("Qualidade & Passivo", renderQualidadeTab, "qualKpis");
@@ -4663,9 +5491,12 @@ function reconstruirTudo() {
     `Grupo Equatorial Energia • Fiscalização de Obras (SISCO + PROGEO) • ${STATE.meta.arquivo_origem} (${STATE.meta.data_base})`;
   document.getElementById("badgeObras").textContent = fmtInt(STATE.obras.length);
   popularSelects();
+  sincronizarControlesFiltros();
   recalcularERenderizar();
   if (NC.ok) { ncVincularObras(); ncAplicarFiltros(); ncRenderAtivo(true); }
   filtrarObras(1);
+  marcarIndLimpo(["obras"]);
+  persistirFiltrosNaUrl();
   resetSimulador();
   if (typeof saRegenerar === "function") { try { saRegenerar(); } catch (e) { logAudit("ERRO", "Simulador automático", e.message); } }
 }
@@ -4925,7 +5756,7 @@ const NC = {
   lastPareto: [], lastExp: [], lastCons: [], lastAging: [], lastParc: [], lastFisc: [], lastConc: [],
   qualidade: [], stats: {}, byPep: new Map(),
 };
-const NC_TABS = ["ncpanorama", "ncpareto", "ncsla", "ncparceiros", "ncexplorer"];
+const NC_TABS = ["ncpanorama", "ncpareto", "ncsla", "ncparceiros", "ncresp", "ncexplorer"];
 
 function ncPrepararBase(p, origem) {
   const t0 = performance.now();
@@ -5130,9 +5961,10 @@ function ncVincularObras() {
    ============================================================================ */
 function ncLerFiltros() {
   const g = id => (document.getElementById(id) || {}).value || "";
+  // Distribuidora e Cliente vêm do estado único (FILTROS); os seletores da barra NC apenas os espelham
   return {
-    dist: g("ncfDist"), reg: g("ncfReg"), val: g("ncfVal"), pri: g("ncfPri"), nat: g("ncfNat"), cat: g("ncfCat"),
-    fase: g("ncfFase"), ctr: g("ncfCtr"), cli: g("ncfCli"), parc: g("ncfParc"), mesIni: g("ncfMesIni"), mesFim: g("ncfMesFim"),
+    dist: FILTROS.escopo.dist, reg: g("ncfReg"), val: g("ncfVal"), pri: g("ncfPri"), nat: g("ncfNat"), cat: g("ncfCat"),
+    fase: g("ncfFase"), ctr: g("ncfCtr"), cli: FILTROS.lentes.cli, parc: g("ncfParc"), mesIni: g("ncfMesIni"), mesFim: g("ncfMesFim"),
   };
 }
 function ncFiltrar(f, ignorarValidade = false) {
@@ -5319,62 +6151,51 @@ function ncAplicarFiltros() {
   NC.cur = ncFiltrar(f, false);
   NC.curAll = ncFiltrar(f, true);
   const el = document.getElementById("ncFilterCount");
-  if (el) el.textContent = `${fmtInt(NC.cur.length)} de ${fmtInt(NC.n)} registros`;
-  ncMarcarSujo();
-  // O cliente da fiscalização é um escopo global: mesma seleção na Visão Executiva e nas abas NC
-  const cv = f.cli || "";
-  if (cv !== (STATE.globalCli || "")) {
-    STATE.globalCli = cv;
-    const g = document.getElementById("globalCliFilter");
-    if (g) g.value = cv;
-    if (typeof atualizarContextoRibbon === "function") atualizarContextoRibbon();
-    setTimeout(() => safeRender("Executivo (extras)", renderExecExtras), 0);
+  if (el) {
+    const pctRec = NC.n ? (NC.cur.length / NC.n) * 100 : 0;
+    el.innerHTML = `<span class="ncb-barra" aria-hidden="true"><i style="--pct:${pctRec.toFixed(1)}%"></i></span><span>${fmtInt(NC.cur.length)} de ${fmtInt(NC.n)} registros</span>`;
+    el.title = `${pctRec.toFixed(1).replace(".", ",")}% dos registros do relatório NC atendem aos filtros`;
   }
+  ncMarcarSujo();
+  // Distribuidora e Cliente são sincronizados pelo estado único (aoMudarFiltros), não aqui
+  ncUiAtualizar();
 }
 function ncOnFilter(origem) {
-  if (origem === "dist") {
-    const d = document.getElementById("ncfDist").value;
-    ncPopularRegionais();
-    if (d !== STATE.globalDist) {
-      STATE.globalDist = d;
-      document.getElementById("globalDistFilter").value = d;
-      onGlobalFilterChange();
-      return;
-    }
-  }
+  if (origem === "dist") { setEscopoDist(document.getElementById("ncfDist").value, { origem: "barra NC" }); return; }
+  if (origem === "cli") { setLenteCli(document.getElementById("ncfCli").value, { origem: "barra NC" }); return; }
   NC.expDim = null; NC.expAudit = null;
   ncAplicarFiltros();
   ncRenderAtivo();
 }
+// Compatibilidade: reaplica o escopo global à barra NC
 function ncSyncGlobalDist() {
   if (!NC.ok) return;
-  const sel = document.getElementById("ncfDist");
-  if (sel.value !== (STATE.globalDist || "")) {
-    sel.value = STATE.globalDist || "";
-    ncPopularRegionais();
-    document.getElementById("ncfReg").value = "";
-  }
+  sincronizarControlesFiltros();
   ncAplicarFiltros();
   ncRenderAtivo();
 }
 function ncOnCorteChange() {
   const v = ncISOToDay(document.getElementById("ncfCorte").value);
   if (!v) { document.getElementById("ncfCorte").value = ncDayToISO(NC.corteDay); return; }
+  if (v === NC.corteDay) return;
   NC.corteDay = v;
   ncRecalcularAging();
   logAudit("INFO", "Data de corte NC alterada", `Aging/vencimento recalculados em ${ncDayBR(v)}`);
-  ncAplicarFiltros();
-  ncRenderAtivo();
-  safeRender("Executivo (extras)", renderExecExtras);
+  aoMudarFiltros(["parametros.corteNC"], { manterRecorte: true });
 }
-function ncLimparFiltros() {
-  ["ncfReg", "ncfPri", "ncfNat", "ncfCat", "ncfFase", "ncfCtr", "ncfCli", "ncfParc", "ncfMesIni", "ncfMesFim", "ncExpSearch", "ncExpTipo", "ncExpPrazo", "ncExpAging", "ncExpSf", "ncExpLink"].forEach(id => {
+// Nível 2: filtros NC. Distribuidora e Cliente pertencem ao cabeçalho e NÃO são limpos aqui.
+function ncLimparCamposNivel2() {
+  ["ncfReg", "ncfPri", "ncfNat", "ncfCat", "ncfFase", "ncfCtr", "ncfParc", "ncfMesIni", "ncfMesFim", "ncExpSearch", "ncExpTipo", "ncExpPrazo", "ncExpAging", "ncExpSf", "ncExpLink"].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = "";
   });
-  document.getElementById("ncfVal").value = "V";
+  const v = document.getElementById("ncfVal"); if (v) v.value = "V";
   NC.expDim = null; NC.expAudit = null;
+}
+function ncLimparFiltros() {
+  ncLimparCamposNivel2();
   ncAplicarFiltros();
   ncRenderAtivo();
+  if (FILTROS.escopo.dist || FILTROS.lentes.cli) showToast("Filtros NC limpos. Distribuidora e Cliente do cabeçalho foram mantidos.");
 }
 function ncTabAtiva() {
   const a = document.querySelector(".tab-panel.active");
@@ -5403,23 +6224,19 @@ function ncRenderIndisponivel(tab) {
 }
 // Aplica um recorte vindo de gráficos/tabelas na barra de filtros e muda de aba
 function ncAplicarRecorte(cfg, destino) {
-  if (cfg.dist !== undefined) {
-    document.getElementById("ncfDist").value = cfg.dist;
-    if (cfg.dist !== (STATE.globalDist || "")) {
-      STATE.globalDist = cfg.dist;
-      document.getElementById("globalDistFilter").value = cfg.dist;
-      atualizarContextoRibbon();
-      safeRender("Executivo", renderExecutivo, "execKpis");
-      safeRender("Qualidade", renderQualidadeTab, "qualKpis");
-    }
-    ncPopularRegionais();
+  // Recorte de navegação: só altera o escopo global se apontar para outra distribuidora (com opção de desfazer)
+  if (cfg.dist !== undefined && (cfg.dist || "") !== FILTROS.escopo.dist) {
+    setEscopoDist(cfg.dist || "", { origem: "recorte de gráfico", desfazer: true, semRender: true });
+  }
+  if (cfg.cli !== undefined && (cfg.cli || "") !== FILTROS.lentes.cli) {
+    setLenteCli(cfg.cli || "", { origem: "recorte de gráfico", semRender: true });
   }
   // Filtros locais do Explorador são reiniciados a cada novo recorte (evita filtros "esquecidos" zerando a lista)
   ["ncExpTipo", "ncExpPrazo", "ncExpAging", "ncExpSf", "ncExpLink"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   if (!cfg.manterBusca) document.getElementById("ncExpSearch").value = "";
   const set = (id, v) => { if (v !== undefined && v !== null) document.getElementById(id).value = String(v); };
   set("ncfReg", cfg.reg); set("ncfPri", cfg.pri); set("ncfNat", cfg.nat); set("ncfCat", cfg.cat);
-  set("ncfFase", cfg.fase); set("ncfCtr", cfg.ctr); set("ncfCli", cfg.cli); set("ncfParc", cfg.parc); set("ncfVal", cfg.val);
+  set("ncfFase", cfg.fase); set("ncfCtr", cfg.ctr); set("ncfParc", cfg.parc); set("ncfVal", cfg.val);
   set("ncfMesIni", cfg.mesIni); set("ncfMesFim", cfg.mesFim);
   set("ncExpTipo", cfg.tipo); set("ncExpPrazo", cfg.prazo); set("ncExpAging", cfg.aging); set("ncExpSf", cfg.sf);
   NC.expDim = cfg.expDim || null;
@@ -6217,6 +7034,11 @@ function ncExpFiltrados() {
   const sf = document.getElementById("ncExpSf").value;
   const link = document.getElementById("ncExpLink").value;
   const base = NC.expAudit ? NC.curAll : NC.cur;
+  // Cache do resultado: paginar e ordenar não refiltram a base (a assinatura inclui filtros, recortes e
+  // a identidade dos arrays de índices e de aging, que mudam quando filtros, corte ou base mudam)
+  const assin = JSON.stringify([q, tipo, prazo, aging, sf, link, NC.expDim, NC.expAudit]);
+  const cx = NC.expCache;
+  if (cx && cx.assin === assin && cx.base === base && cx.age === NC.age && cx.obra === NC.obra) return cx.out.slice();
   let mP = null, mM = null, mO1 = null, mO2 = null, mO3 = null, mC = null, mPa = null;
   if (q) {
     mP = ncMatchDict(NC.D.pep, q); mM = ncMatchDict(NC.D.mun, q); mPa = ncMatchDict(NC.D.parc, q);
@@ -6249,7 +7071,8 @@ function ncExpFiltrados() {
     }
     out.push(i);
   }
-  return out;
+  NC.expCache = { assin, base, age: NC.age, obra: NC.obra, out };
+  return out.slice();
 }
 function ncExpPage(page) {
   actClear("ncexp");
@@ -6394,9 +7217,19 @@ function ncAbrirDrawerObra(pep) {
 /* ============================================================================
    25. VISÃO EXECUTIVA v3 — SCORECARD, INSIGHTS, EVOLUÇÃO E RANKING
    ============================================================================ */
-function ncIdxEscopo(dist) {
+// Índices NC do escopo (distribuidora + cliente global), usados por Executivo, Scorecard, alertas,
+// badges e Report. Cache por assinatura: evita varrer os ~82 mil registros várias vezes por render.
+// O resultado é somente leitura (os chamadores não alteram o array).
+const NC_IDX_CACHE = new Map();
+function ncIdxEscopo(dist, cli = FILTROS.lentes.cli) {
   if (!NC.ok) return new Int32Array(0);
-  return ncFiltrar({ dist: dist || "", reg: "", val: "", pri: "", nat: "", cat: "", fase: "", ctr: "", parc: "", mesIni: "", mesFim: "", cli: STATE.globalCli || "" }, true);
+  const chave = `${dist || ""}|${cli || ""}`;
+  const c = NC_IDX_CACHE.get(chave);
+  if (c && c.dist === NC.dist && c.cliArr === NC.cli && c.cliOk === NC.cliOk && c.n === NC.n) return c.idx;
+  const idx = ncFiltrar({ dist: dist || "", reg: "", val: "", pri: "", nat: "", cat: "", fase: "", ctr: "", parc: "", mesIni: "", mesFim: "", cli: cli || "" }, true);
+  if (NC_IDX_CACHE.size > 40) NC_IDX_CACHE.clear();
+  NC_IDX_CACHE.set(chave, { idx, dist: NC.dist, cliArr: NC.cli, cliOk: NC.cliOk, n: NC.n });
+  return idx;
 }
 function scClass(v, tipo) {
   if (v === null || v === undefined || !Number.isFinite(v)) return "sc-gray";
@@ -6473,21 +7306,22 @@ function exportScorecardCSV() {
   showToast("Scorecard executivo exportado em CSV.");
 }
 
-function gerarInsights() {
+// escDist: distribuidora do escopo (padrão: escopo global). O Report passa a sua própria, sem alterar o estado.
+function gerarInsights(escDist = STATE.globalDist) {
   const out = [];
   const add = (sev, ic, html, label, fn) => out.push({ sev, ic, html, label, fn });
-  const escopo = STATE.globalDist || "Grupo Equatorial";
-  const alvo = STATE.globalDist ? STATE.resultados.distIndex.get(normalizarTexto(STATE.globalDist)) : STATE.resultados.grupo;
+  const escopo = escDist || "Grupo Equatorial";
+  const alvo = escDist ? STATE.resultados.distIndex.get(normalizarTexto(escDist)) : STATE.resultados.grupo;
   if (alvo) {
-    if ((alvo.nota_consolidada ?? 0) < 10) add(alvo.nota_consolidada < 5 ? "crit" : "warn", "🎯", `<strong>${escapeHtml(escopo)}</strong> está com Nota Consolidada <strong>${fmtNum(alvo.nota_consolidada)}</strong> (Meta 10,00). Gargalo dominante: <strong>${escapeHtml(alvo.solver.gargaloLabel.replace(/\.$/, ""))}</strong>.`, "Raio-X", () => abrirDrawerUnidade(STATE.globalDist ? "DIST" : "GRUPO", alvo.distribuidora, null));
-    else add("good", "✅", `<strong>${escapeHtml(escopo)}</strong> está na Meta: Nota Consolidada <strong>${fmtNum(alvo.nota_consolidada)}</strong>.`, "Raio-X", () => abrirDrawerUnidade(STATE.globalDist ? "DIST" : "GRUPO", alvo.distribuidora, null));
+    if ((alvo.nota_consolidada ?? 0) < 10) add(alvo.nota_consolidada < 5 ? "crit" : "warn", "🎯", `<strong>${escapeHtml(escopo)}</strong> está com Nota Consolidada <strong>${fmtNum(alvo.nota_consolidada)}</strong> (Meta 10,00). Gargalo dominante: <strong>${escapeHtml(alvo.solver.gargaloLabel.replace(/\.$/, ""))}</strong>.`, "Raio-X", () => abrirDrawerUnidade(escDist ? "DIST" : "GRUPO", alvo.distribuidora, null));
+    else add("good", "✅", `<strong>${escapeHtml(escopo)}</strong> está na Meta: Nota Consolidada <strong>${fmtNum(alvo.nota_consolidada)}</strong>.`, "Raio-X", () => abrirDrawerUnidade(escDist ? "DIST" : "GRUPO", alvo.distribuidora, null));
     if (!alvo.solver.metaQ.atingido) {
       add("warn", "🔧", alvo.solver.metaQ.impossivelSoDef
         ? `Mesmo tratando todos os <strong>${fmtInt(alvo.solver.pendentes)}</strong> defeitos pendentes, a Qualidade de ${escapeHtml(escopo)} ficaria em ${fmtPct(alvo.solver.metaQ.maxQCom100Def)} — é preciso também <strong>+${fmtNum(alvo.solver.metaQ.gapP1PP, 1)} p.p.</strong> em obras sem P1.`
-        : `Faltam <strong>${fmtInt(alvo.solver.metaQ.defExtra)}</strong> defeitos tratados (dos ${fmtInt(alvo.solver.pendentes)} pendentes) para ${escapeHtml(escopo)} atingir Qualidade 70% (Nota 10).`, "Simular", () => abrirSimuladorPara(STATE.globalDist ? normalizarTexto(STATE.globalDist) : "ALL", ""));
+        : `Faltam <strong>${fmtInt(alvo.solver.metaQ.defExtra)}</strong> defeitos tratados (dos ${fmtInt(alvo.solver.pendentes)} pendentes) para ${escapeHtml(escopo)} atingir Qualidade 70% (Nota 10).`, "Simular", () => abrirSimuladorPara(escDist ? normalizarTexto(escDist) : "ALL", ""));
     }
   }
-  if (!STATE.globalDist) {
+  if (!escDist) {
     const abaixo = STATE.resultados.distribuidoras.filter(d => d.nota_consolidada !== null && d.nota_consolidada < 10).sort((a, b) => a.nota_consolidada - b.nota_consolidada);
     if (abaixo.length) add(abaixo.some(d => d.nota_consolidada < 5) ? "crit" : "warn", "📉", `<strong>${abaixo.length} de ${STATE.resultados.distribuidoras.length}</strong> distribuidoras abaixo da Meta: ${abaixo.map(d => `${escapeHtml(d.distribuidora)} (${fmtNum(d.nota_consolidada, 2)})`).join(", ")}.`, "Regionais", () => switchTab("regionais"));
     const g = STATE.resultados.grupo;
@@ -6495,7 +7329,7 @@ function gerarInsights() {
     if (top && g.defeitos_pendentes) add("info", "📦", `<strong>${escapeHtml(top.distribuidora)}</strong> concentra <strong>${fmtPct(top.defeitos_pendentes / g.defeitos_pendentes, 1)}</strong> do passivo de defeitos do indicador (${fmtInt(top.defeitos_pendentes)} de ${fmtInt(g.defeitos_pendentes)}), com taxa de tratamento de ${fmtPct(top.pct_defeitos_tratados, 1)}.`, "Qualidade", () => switchTab("qualidade"));
   }
   if (NC.ok) {
-    const idx = ncIdxEscopo(STATE.globalDist);
+    const idx = ncIdxEscopo(escDist);
     const T = ncTotal(idx);
     if (T.val) {
       const pc = pct(T.ctp + T.ctf, T.val);
@@ -6505,11 +7339,11 @@ function gerarInsights() {
       const segIdx = NC_NATUREZAS.findIndex(n => n.id === "SEG");
       let segP1 = 0;
       for (let k = 0; k < idx.length; k++) { const i = idx[k]; if (NC.nat[i] === segIdx && NC.pri[i] === 0 && NC.fase[i] !== F_INV && NC.fase[i] !== F_COR && NC.fase[i] !== F_JUS) segP1++; }
-      if (segP1) add("crit", "⚡", `<strong>${fmtInt(segP1)}</strong> defeitos <strong>P1 de Segurança/Risco Elétrico</strong> (aterramento, cercas, para-raios, vãos baixos) seguem em aberto.`, "Listar", () => ncAplicarRecorte({ dist: STATE.globalDist || "", nat: segIdx, pri: 0, fase: "ABE", val: "V" }, "ncexplorer"));
+      if (segP1) add("crit", "⚡", `<strong>${fmtInt(segP1)}</strong> defeitos <strong>P1 de Segurança/Risco Elétrico</strong> (aterramento, cercas, para-raios, vãos baixos) seguem em aberto.`, "Listar", () => ncAplicarRecorte({ dist: escDist || "", nat: segIdx, pri: 0, fase: "ABE", val: "V" }, "ncexplorer"));
       const vIdx = idx.filter(i => NC.val[i]);
       const par = ncPareto(vIdx, "tipo", "qtd");
       const nA = par.rows.filter(r => r.abc === "A").length;
-      if (par.rows.length) add("info", "🧩", `Pareto: <strong>${nA}</strong> de ${par.rows.length} tipos de defeito concentram 80% dos válidos. O líder <strong>“${escapeHtml(NC.cod[par.rows[0].chave].desc)}”</strong> responde sozinho por <strong>${fmtPct(par.rows[0].share, 1)}</strong>.`, "Pareto", () => { document.getElementById("ncParDim").value = "tipo"; ncAplicarRecorte({ dist: STATE.globalDist || "" }, "ncpareto"); });
+      if (par.rows.length) add("info", "🧩", `Pareto: <strong>${nA}</strong> de ${par.rows.length} tipos de defeito concentram 80% dos válidos. O líder <strong>“${escapeHtml(NC.cod[par.rows[0].chave].desc)}”</strong> responde sozinho por <strong>${fmtPct(par.rows[0].share, 1)}</strong>.`, "Pareto", () => { document.getElementById("ncParDim").value = "tipo"; ncAplicarRecorte({ dist: escDist || "" }, "ncpareto"); });
       const gc = ncAgrupar(idx, i => NC.c.ctr[i]);
       const ctrs = [...gc.values()].filter(a => a.tot >= 200).map(a => ({ nome: NC.D.ctr[a.key], key: a.key, p: pct(a.inv, a.tot), tot: a.tot })).sort((a, b) => b.p - a.p);
       const media = pct(T.inv, T.tot);
@@ -6614,12 +7448,7 @@ function renderExecExtras() {
   safeRender("Insights", renderInsights, "execInsights");
   safeRender("Evolução vs anterior", renderDumbbell, "chartDumbbell");
   safeRender("Ranking", renderRanking, "execRanking");
-  const b = document.getElementById("badgeNC");
-  if (b) b.textContent = NC.ok ? (NC.n >= 1000 ? Math.round(NC.n / 1000) + "k" : String(NC.n)) : "—";
-  const bv = document.getElementById("badgeVenc");
-  if (bv && NC.ok) { const T = ncTotal(ncIdxEscopo("")); bv.textContent = T.venc >= 1000 ? (T.venc / 1000).toFixed(1).replace(".", ",") + "k" : String(T.venc); }
-  const br = document.getElementById("badgeResp");
-  if (br && NC.ok) { let n = 0; for (const i of ncIdxEscopo("")) { const f = NC.fase[i]; if (NC.val[i] && f !== F_COR && f !== F_JUS && f !== F_INV && ncArea(i) === 0) n++; } br.textContent = n >= 1000 ? (n / 1000).toFixed(1).replace(".", ",") + "k" : String(n); br.title = "Defeitos válidos em aberto com a parceira executora"; }
+  atualizarBadgesNC();
 }
 
 /* ============================================================================
@@ -6954,6 +7783,8 @@ function ncPosCarga() {
   renderAuditoriaERegras();
   executarAutoTestes(false);
   ncRenderAtivo(true);
+  atualizarContextoRibbon();
+  aplicarClientePendenteDaUrl();
 }
 function atualizarHeaderNC() {
   const chip = document.getElementById("chipNC");
@@ -6979,7 +7810,7 @@ async function ncBoot() {
   NC.carregando = false;
   registrarStatusEmbarcado(["IND", "ANT", "NC", "FISC"]);
   if (NC.ok) ncPosCarga();
-  else { atualizarHeaderNC(); safeRender("Executivo (extras)", renderExecExtras); renderAuditoriaERegras(); executarAutoTestes(false); }
+  else { atualizarHeaderNC(); safeRender("Executivo (extras)", renderExecExtras); renderAuditoriaERegras(); executarAutoTestes(false); aplicarClientePendenteDaUrl(); }
   overlay(null);
   await restaurarBasesSalvas();
   renderCentralBases();
@@ -7101,6 +7932,13 @@ function ncCliGrupoIdx(i) { return NC.cliOk ? NC_CLI_GRUPOS.findIndex(g => g.id 
 // Popula o filtro com grupos (◆) e clientes canônicos (com volume de válidos)
 function ncPopularFiltroCliente() {
   for (const id of ["ncfCli", "globalCliFilter"]) ncPopularSelectCliente(document.getElementById(id));
+  // Cliente selecionado que deixou de existir (nova base de Fiscalização): remove com aviso
+  const sel = document.getElementById("globalCliFilter");
+  if (FILTROS.lentes.cli && sel && ![...sel.options].some(o => o.value === FILTROS.lentes.cli)) {
+    FILTROS.lentes.cli = "";
+    showToast("O cliente da fiscalização selecionado não existe na base atual: filtro removido.");
+    if (typeof atualizarContextoRibbon === "function" && STATE.meta) atualizarContextoRibbon();
+  }
 }
 function ncCliFiltroLabel(v) {
   if (!v || !NC.cliOk) return "";
@@ -7108,14 +7946,11 @@ function ncCliFiltroLabel(v) {
   const c = NC.clientes[Number(v.slice(2))]; return c ? c.nome : v;
 }
 function onGlobalCliChange() {
-  const v = document.getElementById("globalCliFilter").value;
-  document.getElementById("ncfCli").value = v;
-  ncAplicarFiltros();
-  ncRenderAtivo();
+  setLenteCli(document.getElementById("globalCliFilter").value, { origem: "cabeçalho" });
 }
 function ncPopularSelectCliente(sel) {
   if (!sel) return;
-  const cur = sel.id === "globalCliFilter" ? (STATE.globalCli || "") : sel.value;
+  const cur = FILTROS.lentes.cli;
   if (!NC.cliOk) { sel.innerHTML = `<option value="">Indisponível (sem base de fiscalização)</option>`; sel.disabled = true; return; }
   sel.disabled = false;
   let html = `<option value="">Todos os clientes</option><optgroup label="Grupos de cliente">`;
@@ -8594,10 +9429,7 @@ function rpColetarDados(escopo) {
     if (escopo) { const k = NC.hierKeys.findIndex(h => h.dist === u.distribuidora && h.reg === u.regional); return ncPorUnid.get(k) || null; }
     return ncPorUnid.get(RAW_EMBEDDED.distribuidoras_ordem.indexOf(u.distribuidora)) || null;
   };
-  const glob = STATE.globalDist;
-  STATE.globalDist = escopo || "";
-  let insights = [];
-  try { insights = gerarInsights(); } finally { STATE.globalDist = glob; }
+  const insights = gerarInsights(escopo || ""); // escopo do Report como parâmetro (sem alterar o estado global)
   const regs = R.regionais.filter(r => r.nota_consolidada !== null && (!escopo || r.distribuidora === escopo));
   const melhores = [...regs].sort((a, b) => b.nota_consolidada - a.nota_consolidada).slice(0, 5);
   const piores = [...regs].sort((a, b) => a.nota_consolidada - b.nota_consolidada).slice(0, 5);
@@ -9002,7 +9834,7 @@ function ncAreaDoStatus(k) {
 function ncArea(i) { return ncAreaDoStatus(NC.c.sf[i]); }
 NC_DIMS.area = { nome: "Área responsável", key: i => ncArea(i), label: k => NC_AREAS[k].nome };
 
-if (!NC_TABS.includes("ncresp")) NC_TABS.splice(NC_TABS.indexOf("ncexplorer"), 0, "ncresp");
+// (a aba "ncresp" já consta em NC_TABS desde a declaração)
 NC.respEscopo = "ABE";
 
 function ncRespIdx() {
@@ -10196,6 +11028,7 @@ dz.addEventListener("drop", e => {
 
 // Boot
 restaurarBaseEmbarcada(false);
+aplicarFiltrosDaUrlInicial(); // aba e escopo vindos do endereço (#aba=...&dist=...&cli=G:...)
 ncBoot();
 iniciarCentralBases();
 </script>
